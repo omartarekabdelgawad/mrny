@@ -1,0 +1,69 @@
+/* Design tokens: the only place where raw colours, sizes and fonts are written. */
+:root {
+  /* Colours */
+  --bg: #000000;
+  --surface: #1c1c1e;
+  --surface-2: #2c2c2e;
+  --accent: #5ce1f2;
+  --accent-hover: #9beff9;
+  --on-accent: #00161a;
+  --accent-tint: #071a1e;
+  --accent-tint-2: #0e2a30;
+  --accent-row: rgba(92, 225, 242, 0.08);
+  --accent-glow: 0 0 0 1.5px #5ce1f2, 0 0 18px rgba(92, 225, 242, 0.35);
+  --icon-pad: #0e3a42;
+  --icon-plate: #1d5560;
+  --text: #ffffff;
+  --text-2: #98989f;
+  --text-3: #8e8e93;
+
+  /* Fonts */
+  --font-display: 'Barlow Condensed', sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --size-title: 48px;
+  --size-card-title: 28px;
+  --size-body: 15px;
+  --size-small: 14px;
+  --size-label: 12px;
+  --label-spacing: 1.2px;
+
+  /* Corner radii */
+  --radius-card-lg: 28px;
+  --radius-card: 22px;
+  --radius-input: 14px;
+  --radius-pill: 999px;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 14px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 32px;
+  --tap: 44px;
+
+  /* Sizes of individual elements */
+  --dot: 10px;
+  --hairline: 1px;
+  --logo-width: 200px;
+
+  /* iPhone notch and home bar */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* Tab bar */
+  --tabbar-bg: rgba(40, 40, 44, 0.72);
+  --tabbar-border: rgba(255, 255, 255, 0.1);
+  --tabbar-blur: blur(20px);
+  --tabbar-height: 68px;
+  --tabbar-radius: 34px;
+  --tabbar-side: 18px;
+}
+
+/* Machine icon fills */
+.machine-icon .mi-pad {
+  fill: var(--icon-pad);
+}
+.machine-icon .mi-plate {
+  fill: var(--icon-plate);
+}

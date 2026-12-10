@@ -1,0 +1,7 @@
+node_modules
+dist
+*.local
+.claude
+
+# Personal brief: kept on my laptop, not in the public repo
+SPEC.md
