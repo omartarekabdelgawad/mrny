@@ -11,7 +11,7 @@
   color: var(--text);
   overflow-y: auto;
   overscroll-behavior: contain;
-  animation: sheet-in var(--time-medium) var(--ease-settle) backwards;
+  animation: sheet-in var(--time-medium) var(--ease-settle) var(--enter-delay) backwards;
 }
 
 .full {
@@ -24,7 +24,7 @@
 .sheet::backdrop,
 .full::backdrop {
   background: var(--backdrop);
-  animation: fade-in var(--time-medium) var(--ease-soft) backwards;
+  animation: fade-in var(--time-medium) var(--ease-soft) var(--enter-delay, 0s) backwards;
 }
 
 .sheet:focus,

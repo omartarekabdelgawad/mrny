@@ -3,6 +3,7 @@ import styles from './App.module.css';
 import { RepositoriesContext } from './app/RepositoriesContext';
 import { useAppViewModel } from './app/useAppViewModel';
 import { ErrorScreen } from './components/ErrorScreen';
+import { Intro } from './components/Intro';
 import { Logo } from './components/Logo';
 import { TabBar } from './components/TabBar';
 import type { Repositories } from './data/repositories';
@@ -35,7 +36,7 @@ export function App({ repositories }: { repositories: Repositories }) {
 }
 
 function Screens() {
-  const { phase, tab, showTabs } = useAppViewModel();
+  const { phase, tab, showTabs, showIntro, finishIntro } = useAppViewModel();
 
   if (phase !== 'ready') {
     return (
@@ -69,6 +70,7 @@ function Screens() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       {showTabs && <TabBar active={tab} />}
+      {showIntro && <Intro onDone={finishIntro} />}
     </>
   );
 }

@@ -125,6 +125,8 @@
   --time-quick: 0.22s;
   --time-medium: 0.45s;
   --time-slow: 0.9s;
+  /* Longer while the opening animation covers the screen, see Intro.module.css */
+  --enter-delay: 0s;
 
   /* iPhone notch and home bar */
   --safe-top: env(safe-area-inset-top, 0px);

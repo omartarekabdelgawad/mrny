@@ -88,7 +88,7 @@
 .fill {
   stroke: var(--accent);
   stroke-linecap: round;
-  animation: ring-in var(--time-slow) var(--ease-settle) backwards;
+  animation: ring-in var(--time-slow) var(--ease-settle) var(--enter-delay) backwards;
 }
 
 .ringText {

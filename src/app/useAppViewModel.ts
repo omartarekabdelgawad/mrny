@@ -22,6 +22,7 @@ export function useAppViewModel() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [phase, setPhase] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [showIntro, setShowIntro] = useState(true);
 
   // Start-up: open the database and return to a workout that was still running.
   useEffect(() => {
@@ -30,7 +31,11 @@ export function useAppViewModel() {
     repos.sessions.getActive().then(
       (active) => {
         if (cancelled) return;
-        if (active) void navigate('/workout', { replace: true });
+        if (active) {
+          // In the middle of a workout every second counts, so skip the opening animation.
+          setShowIntro(false);
+          void navigate('/workout', { replace: true });
+        }
         setPhase('ready');
       },
       () => {
@@ -63,5 +68,11 @@ export function useAppViewModel() {
     return () => clearTimeout(timer);
   }, [restEndsAt]);
 
-  return { phase, tab: activeTab(pathname), showTabs: !FULL_SCREEN.test(pathname) };
+  return {
+    showIntro,
+    finishIntro: () => setShowIntro(false),
+    phase,
+    tab: activeTab(pathname),
+    showTabs: !FULL_SCREEN.test(pathname),
+  };
 }

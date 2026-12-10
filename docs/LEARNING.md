@@ -268,6 +268,26 @@ A session *copies* the exercise list of its workout day. Changing the day later 
 
 ---
 
+## Update 1.2.0: opening animation
+
+**Built:** the logo zooms in, and the two dumbbells of the N pull the Workout screen open.
+
+| File | Job |
+|---|---|
+| `src/components/Intro.tsx` | Draws the logo in two halves and reports when the animation is over |
+| `src/components/Intro.module.css` | The whole timeline |
+| `src/app/useAppViewModel.ts` | Decides *if* it plays: not when a workout is running |
+
+**Concepts**
+
+- **Timeline with delays:** every part has its own `animation-delay`. Together they look like one film.
+- **Seamless start:** the first frame looks exactly like the launch logo in `index.html`, so you can't see where one ends and the other begins.
+- **Draw big, start small:** enlarging a small picture can make it blurry. The logo is drawn at 9 times its size and starts scaled down to 1/9.
+- **`finished` promises:** the browser tells us when all animations are over. No timer has to guess the duration, and with "Reduce Motion" it is over at once.
+- **Drawing a line away:** `stroke-dasharray` and `stroke-dashoffset` make the bar of the N slide out of view.
+
+---
+
 ## Phase 7: portfolio
 
 **Built:** the README, this document and version 1.0.0.
