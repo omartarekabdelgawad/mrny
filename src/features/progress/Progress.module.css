@@ -65,6 +65,7 @@
 
 .fill {
   background: var(--accent);
+  transition: width var(--time-medium) var(--ease-settle);
 }
 
 .count {

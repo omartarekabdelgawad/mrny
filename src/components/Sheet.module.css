@@ -11,7 +11,7 @@
   color: var(--text);
   overflow-y: auto;
   overscroll-behavior: contain;
-  animation: rise 0.2s ease-out;
+  animation: sheet-in var(--time-medium) var(--ease-settle) backwards;
 }
 
 .full {
@@ -24,6 +24,7 @@
 .sheet::backdrop,
 .full::backdrop {
   background: var(--backdrop);
+  animation: fade-in var(--time-medium) var(--ease-soft) backwards;
 }
 
 .sheet:focus,
@@ -102,16 +103,42 @@
   color: var(--accent);
 }
 
-@keyframes rise {
+/* The copy that slides away after closing, see sheetExit.ts */
+.exit {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  background: var(--backdrop);
+  display: flex;
+  overflow: hidden;
+  pointer-events: none;
+  animation: fade-out var(--time-medium) var(--ease-soft) forwards;
+}
+
+.exit > * {
+  animation: sheet-out var(--time-medium) var(--ease-soft) forwards;
+}
+
+@keyframes sheet-in {
   from {
-    transform: translateY(24px);
+    transform: translateY(100%);
+  }
+}
+
+@keyframes sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes fade-in {
+  from {
     opacity: 0;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sheet,
-  .full {
-    animation: none;
+@keyframes fade-out {
+  to {
+    opacity: 0;
   }
 }

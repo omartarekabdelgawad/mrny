@@ -18,8 +18,22 @@
   gap: var(--sp-4);
 }
 
+/* Slides behind the selected tab. Its width is exactly one column. */
+.highlight {
+  position: absolute;
+  top: var(--sp-6);
+  bottom: var(--sp-6);
+  left: var(--sp-6);
+  width: calc((100% - 2 * var(--sp-6) - 3 * var(--sp-4)) / 4);
+  border-radius: var(--radius-card-lg);
+  background: var(--tabbar-active);
+  transform: translateX(calc(var(--tab) * (100% + var(--sp-4))));
+  transition: transform var(--time-medium) var(--ease-settle);
+}
+
 .tab,
 .active {
+  position: relative;
   border-radius: var(--radius-card-lg);
   display: flex;
   flex-direction: column;
@@ -32,6 +46,5 @@
 }
 
 .active {
-  background: var(--tabbar-active);
   color: var(--accent);
 }

@@ -19,10 +19,11 @@ export function TrendChart({ label, points, height, min, max, axes }: TrendChart
   const last = points.at(-1);
   const labels = new Map(axes?.dates.map((tick) => [tick.at, tick.label.toUpperCase()]));
 
+  // A new key for new data restarts the fade.
   return (
-    <div className={styles.chart} role="img" aria-label={label}>
+    <div key={label} className={styles.chart} role="img" aria-label={label}>
       <ResponsiveContainer width="100%" height={height}>
-        <AreaChart data={points} margin={{ top: 12, right: 12, bottom: 0, left: 12 }} accessibilityLayer={false}>
+        <AreaChart data={points} margin={{ top: 12, right: 12, bottom: 0, left: axes ? 20 : 12 }} accessibilityLayer={false}>
           {axes && <CartesianGrid vertical={false} stroke="var(--surface-2)" />}
           <XAxis
             dataKey="at"

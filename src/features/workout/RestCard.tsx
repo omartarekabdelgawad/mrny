@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { LineIcon } from '../../components/LineIcon';
 import styles from './ActiveWorkout.module.css';
 
@@ -8,7 +9,22 @@ interface RestCardProps {
   onStop: () => void;
 }
 
-export function RestCard({ rest, onLess, onMore, onStop }: RestCardProps) {
+/** Opens and closes smoothly. While closing it keeps showing the last content. */
+export function RestCard(props: RestCardProps) {
+  const open = props.rest.phase !== 'off';
+  const [shown, setShown] = useState(props.rest);
+  if (open && shown !== props.rest) setShown(props.rest);
+
+  return (
+    <div className={styles.restSlot} data-open={open} inert={!open}>
+      <div className={styles.restSlotInner}>
+        <RestContent {...props} rest={open ? props.rest : shown} />
+      </div>
+    </div>
+  );
+}
+
+function RestContent({ rest, onLess, onMore, onStop }: RestCardProps) {
   if (rest.phase === 'off') return null;
 
   if (rest.phase === 'over') {

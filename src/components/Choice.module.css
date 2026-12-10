@@ -36,7 +36,6 @@
 .chipOn {
   background-color: var(--accent);
   color: var(--on-accent);
-  font-weight: 700;
 }
 
 .segments {
@@ -64,5 +63,4 @@
 .segmentOn {
   background: var(--accent);
   color: var(--on-accent);
-  font-weight: 700;
 }

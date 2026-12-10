@@ -13,7 +13,8 @@
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%mrny-app-icon.svg" />
     <link rel="apple-touch-icon" href="%BASE_URL%mrny-icon-180.png" />
   </head>
-  <body>
+  <!-- The empty listener makes iOS Safari show the pressed style of buttons -->
+  <body ontouchstart="">
     <div id="root">
       <!-- Launch screen: shown until React replaces it -->
       <div class="launch"><img src="%BASE_URL%mrny-wordmark.svg" alt="MRNY" /></div>

@@ -1,3 +1,10 @@
 .chart {
   pointer-events: none;
+  animation: chart-in var(--time-medium) var(--ease-soft) backwards;
+}
+
+@keyframes chart-in {
+  from {
+    opacity: 0;
+  }
 }

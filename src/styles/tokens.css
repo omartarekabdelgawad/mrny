@@ -119,6 +119,13 @@
   --set-columns: 34px minmax(0, 1fr) 66px 56px 44px;
   --muscle-columns: 74px minmax(0, 1fr) 24px;
 
+  /* Motion: starts quickly, then settles slowly, so nothing stops with a jolt */
+  --ease-settle: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --time-quick: 0.22s;
+  --time-medium: 0.45s;
+  --time-slow: 0.9s;
+
   /* iPhone notch and home bar */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);

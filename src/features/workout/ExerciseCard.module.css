@@ -94,6 +94,10 @@
 
 .set {
   border-radius: var(--radius-tile);
+  transition:
+    background-color var(--time-medium) var(--ease-soft),
+    box-shadow var(--time-medium) var(--ease-soft);
+  animation: set-in var(--time-medium) var(--ease-soft) backwards;
 }
 
 .set[data-done='true'] {
@@ -172,4 +176,10 @@
   justify-content: center;
   gap: var(--sp-6);
   font-weight: 600;
+}
+
+@keyframes set-in {
+  from {
+    opacity: 0;
+  }
 }

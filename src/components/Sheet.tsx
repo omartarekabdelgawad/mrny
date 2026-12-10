@@ -1,7 +1,8 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { Button } from './Button';
 import { LineIcon, type LineIconName } from './LineIcon';
 import styles from './Sheet.module.css';
+import { playSheetExit } from './sheetExit';
 
 interface SheetProps {
   title: string;
@@ -19,6 +20,13 @@ export function Sheet({ title, onClose, children, full = false }: SheetProps) {
     const element = dialog.current;
     element?.showModal();
     return () => element?.close();
+  }, []);
+
+  useLayoutEffect(() => {
+    const element = dialog.current;
+    return () => {
+      if (element) playSheetExit(element);
+    };
   }, []);
 
   return (

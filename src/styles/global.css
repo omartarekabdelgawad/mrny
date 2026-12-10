@@ -43,6 +43,21 @@ button {
   touch-action: manipulation;
 }
 
+/* Colour changes fade, and a pressed button sinks in slightly. */
+button,
+a,
+input {
+  transition:
+    transform var(--time-quick) var(--ease-soft),
+    background-color var(--time-quick) var(--ease-soft),
+    box-shadow var(--time-quick) var(--ease-soft),
+    color var(--time-quick) var(--ease-soft);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
 button:disabled {
   cursor: default;
 }
@@ -79,4 +94,15 @@ input {
 .launch img {
   width: var(--logo-width);
   height: auto;
+}
+
+/* "Reduce Motion" in the iPhone settings switches all movement off. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
 }

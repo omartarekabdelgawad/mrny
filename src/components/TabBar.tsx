@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
 import type { TabId } from '../app/useAppViewModel';
 import { LineIcon, type LineIconName } from './LineIcon';
@@ -13,6 +14,11 @@ const TABS: { id: TabId; label: string; icon: LineIconName; to: string }[] = [
 export function TabBar({ active }: { active: TabId }) {
   return (
     <nav className={styles.bar} aria-label="Tabs">
+      <span
+        className={styles.highlight}
+        style={{ '--tab': TABS.findIndex((tab) => tab.id === active) } as CSSProperties}
+        aria-hidden="true"
+      />
       {TABS.map((tab) => (
         <Link
           key={tab.id}

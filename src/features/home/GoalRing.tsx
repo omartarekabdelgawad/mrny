@@ -1,6 +1,7 @@
 import styles from './HomeView.module.css';
 
 const RADIUS = 46;
+/** Also used by the ring-in animation in HomeView.module.css. */
 const LENGTH = 2 * Math.PI * RADIUS;
 
 export function GoalRing({ text, fraction }: { text: string; fraction: number }) {

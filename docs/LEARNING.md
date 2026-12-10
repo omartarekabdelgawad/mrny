@@ -228,6 +228,26 @@ A session *copies* the exercise list of its workout day. Changing the day later 
 
 ---
 
+## Update 1.0.1: smoother motion
+
+**Built:** softer movement everywhere: sheets, screens, tabs, ticked sets, the rest card, bars and badges.
+
+| File | Job |
+|---|---|
+| `src/styles/tokens.css` | Three durations and two easing curves, shared by the whole app |
+| `src/styles/global.css` | Button feedback, and "Reduce Motion" for everything |
+| `src/components/sheetExit.ts` | Lets a closed sheet slide away |
+
+**Concepts**
+
+- **Easing:** how speed changes during a movement. `--ease-settle` starts fast and slows down gently, so nothing stops with a jolt.
+- **Transition or animation:** a transition moves between two states of an element that stays. An animation with `@keyframes` also works for an element that has just appeared.
+- **Exit animations are the hard part:** React removes a closed sheet at once, so nothing is left to animate. `sheetExit.ts` puts a lifeless copy in its place. The tap still acts immediately, and only the picture is slow.
+- **Animating height:** CSS can't animate to `height: auto`. The rest card uses a grid row from `0fr` to `1fr` instead.
+- **Cheap properties:** `transform` and `opacity` are the smoothest to animate, because the browser doesn't need to calculate the layout again.
+
+---
+
 ## Phase 7: portfolio
 
 **Built:** the README, this document and version 1.0.0.
