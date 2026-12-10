@@ -1,0 +1,66 @@
+.tile {
+  flex: none;
+  border-radius: var(--radius-tile);
+  background: var(--accent-tint);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+}
+
+.tile-sm {
+  width: var(--tile-sm);
+  height: var(--tile-sm);
+}
+
+.tile-md {
+  width: var(--tile-md);
+  height: var(--tile-md);
+}
+
+.tile-lg {
+  width: var(--tile-lg);
+  height: var(--tile-lg);
+}
+
+.tile-xl {
+  width: var(--tile-xl);
+  height: var(--tile-xl);
+  border-radius: var(--radius-tile-lg);
+}
+
+.tile-2xl {
+  width: var(--tile-2xl);
+  height: var(--tile-2xl);
+  border-radius: var(--radius-tile-lg);
+}
+
+.row {
+  width: 100%;
+  padding: var(--sp-10) var(--sp-14);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-12);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.name {
+  font-size: var(--fs-16);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.subtitle {
+  color: var(--text-2);
+  font-size: var(--fs-13);
+}
+
+.match {
+  color: var(--accent);
+}

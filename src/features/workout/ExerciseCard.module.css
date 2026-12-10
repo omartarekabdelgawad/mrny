@@ -1,0 +1,175 @@
+.card {
+  padding: var(--sp-16);
+  border-radius: var(--sp-24);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-8);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-12);
+}
+
+.heading {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: var(--fs-26);
+  font-weight: 700;
+  line-height: 1;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+.subtitle {
+  color: var(--text-2);
+  font-size: var(--fs-13);
+}
+
+.menu {
+  flex: none;
+  align-self: flex-start;
+  width: var(--tap);
+  height: var(--tap);
+  border: solid transparent;
+  border-width: var(--sp-4) 0;
+  border-radius: var(--radius-card);
+  background: var(--surface-2) padding-box;
+  display: grid;
+  place-items: center;
+}
+
+.setup,
+.note {
+  align-self: flex-start;
+  padding: var(--sp-6) var(--sp-10);
+  border-radius: var(--radius-field);
+  background: var(--accent-tint-2);
+  color: var(--text-tint);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-6);
+  font-size: var(--fs-13);
+}
+
+.note {
+  min-height: var(--tap);
+  background: none;
+  padding: 0 var(--sp-2);
+  color: var(--text-soft);
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+.columns,
+.set {
+  padding: var(--sp-4) var(--sp-6);
+  display: grid;
+  grid-template-columns: var(--set-columns);
+  align-items: center;
+  gap: var(--sp-8);
+}
+
+.columns {
+  padding-bottom: 0;
+  color: var(--text-2);
+  font-size: var(--fs-11);
+  font-weight: 600;
+  letter-spacing: var(--track-badge);
+  text-transform: uppercase;
+}
+
+.center {
+  text-align: center;
+}
+
+.set {
+  border-radius: var(--radius-tile);
+}
+
+.set[data-done='true'] {
+  background: var(--accent-row);
+}
+
+.set[data-pr='true'] {
+  box-shadow: var(--accent-glow);
+}
+
+/* Wider than its column, so the tap area is 44px. */
+.number {
+  width: var(--tap);
+  height: var(--tap);
+  margin-left: calc(-1 * var(--sp-6));
+  color: var(--text-2);
+  font-family: var(--font-display);
+  font-size: var(--fs-20);
+  font-weight: 700;
+  text-align: center;
+}
+
+.previous {
+  color: var(--text-2);
+  font-size: var(--fs-14);
+  white-space: nowrap;
+}
+
+.input {
+  width: 100%;
+  height: var(--tap);
+  border-radius: var(--radius-field);
+  background: var(--surface-2);
+  color: var(--text-dim);
+  font-family: var(--font-display);
+  font-size: var(--fs-22);
+  font-weight: 600;
+  text-align: center;
+}
+
+.input:focus {
+  outline: none;
+  box-shadow: var(--accent-outline);
+}
+
+.input[aria-invalid='true'] {
+  box-shadow: var(--accent-glow);
+}
+
+.set[data-done='true'] .number,
+.set[data-done='true'] .input {
+  color: var(--text);
+}
+
+.check {
+  height: var(--tap);
+  border-radius: var(--radius-field);
+  background: var(--surface-2);
+  color: var(--text-3);
+  display: grid;
+  place-items: center;
+}
+
+.set[data-done='true'] .check {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.add {
+  min-height: var(--tap);
+  margin-top: var(--sp-4);
+  border-radius: var(--sp-12);
+  background: var(--surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-6);
+  font-weight: 600;
+}

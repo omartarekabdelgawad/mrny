@@ -1,0 +1,164 @@
+/* Stays visible while scrolling, so the timer and Finish are always in reach. */
+.sticky {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  margin: calc(-1 * (var(--safe-top) + var(--sp-14))) calc(-1 * var(--sp-16)) 0;
+  padding: calc(var(--safe-top) + var(--sp-10)) var(--sp-16) var(--sp-10);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-12);
+}
+
+.header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--sp-8);
+}
+
+.center {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.name,
+.label {
+  color: var(--text-2);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  letter-spacing: var(--track-label);
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.label {
+  font-size: var(--fs-11);
+  text-align: left;
+}
+
+.clock {
+  font-family: var(--font-display);
+  font-size: var(--fs-40);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+}
+
+.finish {
+  justify-self: end;
+  height: var(--tap);
+  padding: 0 var(--sp-20);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--fs-16);
+  font-weight: 700;
+}
+
+.rest {
+  padding: var(--sp-14) var(--sp-14) var(--sp-14) var(--sp-16);
+  border-radius: var(--radius-card);
+  background: var(--accent-tint);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-12);
+}
+
+.restRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-6);
+}
+
+.restIcon {
+  flex: none;
+  color: var(--accent);
+}
+
+.restText {
+  flex: 1;
+  padding-left: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+}
+
+.restClock {
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: var(--fs-32);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.restButton {
+  min-width: var(--control-lg);
+  height: var(--tap);
+  padding: 0 var(--sp-10);
+  border-radius: var(--radius-input);
+  background: var(--accent-tint-2);
+  font-weight: 600;
+  text-align: center;
+}
+
+.skip {
+  color: var(--accent);
+}
+
+.track,
+.fill {
+  height: var(--bar-thin);
+  border-radius: var(--radius-pill);
+  background: var(--accent-tint-2);
+}
+
+.fill {
+  background: var(--accent);
+}
+
+.over {
+  padding: var(--sp-14) var(--sp-16);
+  border-radius: var(--radius-card);
+  background: var(--accent);
+  color: var(--on-accent);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-10);
+  animation: pulse 0.6s ease-in-out 4 alternate;
+}
+
+.overText {
+  flex: 1;
+  font-family: var(--font-display);
+  font-size: var(--fs-28);
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.overButton {
+  min-width: var(--row);
+  height: var(--tap);
+  border-radius: var(--radius-input);
+  background: var(--on-accent);
+  color: var(--accent);
+  font-weight: 700;
+  text-align: center;
+}
+
+@keyframes pulse {
+  to {
+    background: var(--accent-hover);
+    box-shadow: var(--accent-glow);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .over {
+    animation: none;
+  }
+}

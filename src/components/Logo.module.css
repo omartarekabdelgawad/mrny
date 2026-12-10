@@ -1,5 +1,10 @@
-.logo {
+.logo,
+.small {
   display: block;
   width: var(--logo-width);
   height: auto;
+}
+
+.small {
+  width: var(--logo-width-sm);
 }

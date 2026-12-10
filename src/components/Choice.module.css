@@ -1,0 +1,68 @@
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--sp-8);
+}
+
+.scrollChips {
+  margin: 0 calc(-1 * var(--sp-16));
+  padding: 0 var(--sp-16);
+  display: flex;
+  gap: var(--sp-8);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.scrollChips::-webkit-scrollbar,
+.segments::-webkit-scrollbar {
+  display: none;
+}
+
+/* The pill is 36px high as designed; the invisible border makes the tap area 44px. */
+.chip,
+.chipOn {
+  flex: none;
+  min-height: var(--tap);
+  padding: 0 var(--sp-14);
+  border: solid transparent;
+  border-width: var(--sp-4) 0;
+  border-radius: var(--radius-card);
+  background: var(--surface) padding-box;
+  color: var(--text-soft);
+  font-size: var(--fs-14);
+  font-weight: 600;
+}
+
+.chipOn {
+  background-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.segments {
+  padding: var(--sp-4);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  display: flex;
+  gap: var(--sp-4);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.segment,
+.segmentOn {
+  flex: 1 0 auto;
+  min-height: var(--tap);
+  padding: 0 var(--sp-12);
+  border-radius: var(--radius-pill);
+  color: var(--text-soft);
+  font-size: var(--fs-14);
+  font-weight: 600;
+  text-align: center;
+}
+
+.segmentOn {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}

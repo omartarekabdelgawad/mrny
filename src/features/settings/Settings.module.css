@@ -1,0 +1,96 @@
+.row {
+  width: 100%;
+  min-height: var(--row);
+  padding: var(--sp-6) var(--sp-16);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-12);
+  font-size: var(--fs-16);
+}
+
+.value {
+  color: var(--text-2);
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-8);
+}
+
+.step {
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--sp-12);
+  background: var(--surface-2);
+  display: grid;
+  place-items: center;
+}
+
+.stepValue {
+  min-width: var(--tap);
+  font-family: var(--font-display);
+  font-size: var(--fs-22);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.icon {
+  flex: none;
+  color: var(--accent);
+}
+
+.actionText {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.action {
+  color: var(--accent);
+}
+
+.detail {
+  color: var(--text-2);
+  font-size: var(--fs-12);
+}
+
+.chevron {
+  flex: none;
+  color: var(--text-3);
+}
+
+.warning {
+  padding: var(--sp-14) var(--sp-16);
+  border-radius: var(--radius-card-sm);
+  background: var(--accent-tint);
+  color: var(--text-tint);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-12);
+  font-size: var(--fs-13);
+  line-height: 1.45;
+}
+
+.logo {
+  padding: var(--sp-16) 0;
+  display: grid;
+  place-items: center;
+}
+
+.text {
+  color: var(--text-soft);
+  line-height: 1.45;
+}
+
+.contents {
+  padding: var(--sp-12) var(--sp-16);
+  border-radius: var(--radius-card-sm);
+  background: var(--surface-2);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-8);
+  font-weight: 600;
+}

@@ -1,51 +1,255 @@
 # Learning MRNY
 
-One section per phase. Read it next to the code.
+One section per phase. Keep the files open next to it.
+
+**How to study:** read phase 0, then 1 and 2 slowly. They hold most of the ideas. Phases 3 to 6 repeat the same pattern with new screens.
+
+## The big picture: MVVM
+
+| Layer | Where | Job | Must not |
+|---|---|---|---|
+| **Model** | `models/`, `domain/`, `data/` | Types, rules, storage | Know React screens |
+| **ViewModel** | `features/*/use…ViewModel.ts` | State and actions of one screen, values turned into display text | Contain JSX or call Dexie |
+| **View** | `features/*/…View.tsx`, `components/` | Draw what the ViewModel returns | Contain rules or load data |
+
+Every screen works in the same circle:
+
+1. The View calls its ViewModel: `const vm = useHistoryViewModel()`.
+2. The ViewModel reads from a repository with `useLiveQuery`.
+3. Pure functions in `domain/` calculate (streak, PRs, stats).
+4. The ViewModel returns ready text such as `"46 min · 17 sets"`. The View draws it.
+5. A tap calls a ViewModel action, which writes through a repository.
+6. The database changed, so the live query runs again and the screen updates.
+
+No code ever says "now refresh the screen". Step 6 does that.
+
+**Interview sentence:** "Views are dumb, rules are pure functions, and only repositories know the database, so I can test each part alone."
+
+---
 
 ## Phase 0: setup and deploy
 
-### What was built
-
-An installable, offline web app (a PWA) with one placeholder screen. Every push to `main` tests, builds and publishes it.
-
-### Model, ViewModel, View
+**Built:** an installable web app (PWA) that opens offline and is published on every push.
 
 | Layer | File | Job |
 |---|---|---|
-| Model | `src/domain/setupStage.ts` | Pure rule: are we still saving, ready to install, or done? |
-| Model | `src/data/appEnvironment.ts` | The only file that asks the browser "installed? online? saved?" |
-| ViewModel | `src/features/home/useHomeViewModel.ts` | Holds the state and turns it into display text |
-| View | `src/features/home/HomeView.tsx` | Draws what the ViewModel returns |
-| View | `src/components/Logo.tsx` | Shared component that shows the logo |
+| Start | `index.html`, `src/main.tsx` | Show the logo, then start React and create the repositories |
+| View | `src/App.tsx` | Which address shows which screen |
+| ViewModel | `src/app/useAppViewModel.ts` | Start-up: loading, resume a running workout, which tab is active |
+| Styles | `src/styles/tokens.css` | Every colour, size and font |
+| Setup | `vite.config.ts`, `.github/workflows/deploy.yml` | Build, offline, deploy |
 
-### How the data flows
-
-1. `index.html` loads and shows the logo as a launch screen.
-2. `main.tsx` starts React, which replaces that logo with `App`, then `HomeView`.
-3. `HomeView` calls `useHomeViewModel()`.
-4. The ViewModel asks `appEnvironment` for facts and `getSetupStage()` for the decision.
-5. When a fact changes, `setState` runs and React draws the View again.
-
-Data goes down (Model → ViewModel → View). User actions will go up the same path from Phase 1.
-
-### Concepts to learn
+**Concepts**
 
 - **Component:** a function that returns JSX (HTML-like syntax).
-- **`useState`:** a value React remembers. Setting it redraws the component.
-- **`useEffect`:** connects to something outside React, such as browser events. The function it returns cleans up.
-- **Custom hook:** a function starting with `use` that calls other hooks. Each ViewModel is one.
-- **Dependency injection:** `useHomeViewModel(environment)` receives its environment, so a test can pass a fake one. See `useHomeViewModel.test.ts`.
-- **TypeScript `interface` and union types:** `SetupStage` can only be `'saving' | 'install' | 'ready'`, so a typo is a compile error.
-- **Service worker:** a script the browser runs separately from the page. It stores all files on the first visit and serves them when there is no internet.
-- **Manifest:** a JSON file with the app's name, icons and colours. `vite-plugin-pwa` generates it and the service worker from `vite.config.ts`.
-- **Design tokens:** `tokens.css` names every colour and size, so a change happens in one place.
-- **CSS Modules:** class names in `*.module.css` are private to one component.
-- **CI/CD:** `.github/workflows/deploy.yml` runs the tests and build on GitHub's computer. If a test fails, nothing is published.
+- **Service worker:** a script the browser runs separately from the page. It saves all files on the first visit and serves them without internet.
+- **Manifest:** the app's name, icons and colours. `vite-plugin-pwa` generates it and the service worker.
+- **`HashRouter`:** addresses look like `/mrny/#/history`. GitHub Pages only has one real page, and everything after `#` stays in the browser, so a reload never gives a 404.
+- **CSS Modules:** class names in `*.module.css` are private to the files that import them.
+- **CI/CD:** GitHub runs tests and build on each push. If one fails, nothing is published.
 
-### Try it yourself
+A new version downloads in the background. After a deploy, close and reopen MRNY once or twice to get it.
 
-1. Run `npm run dev` and open the address it prints.
-2. Change `--accent` in `tokens.css` and watch the screen change. Then undo it.
-3. Break a rule in `setupStage.ts`, run `npm test`, and read the failure. Then undo it.
+---
 
-A new version downloads in the background, so after a deploy you may need to close and reopen MRNY once or twice to see it.
+## Phase 1: data, exercises and workout days
+
+**Built:** the database, 86 exercises, search, the exercise form and workout days.
+
+| Layer | File | Job |
+|---|---|---|
+| Model | `src/models/types.ts` | What an exercise, session or set looks like |
+| Model | `src/data/db.ts` | Tables, indexes and first-launch data |
+| Model | `src/data/repositories/` | Read and write methods, one class per topic |
+| Model | `src/domain/search.ts` | Search, ranking, icon suggestion |
+| ViewModel | `useExerciseLibraryViewModel.ts`, `useExerciseFormViewModel.ts`, `useDayEditorViewModel.ts` | State of those screens |
+| View | `ExerciseLibraryView.tsx`, `ExerciseFormView.tsx`, `DayEditorView.tsx` | Draw them |
+
+**How the tables connect**
+
+```mermaid
+erDiagram
+  TEMPLATE ||--o{ SESSION : "started from"
+  SESSION ||--|{ SESSION_EXERCISE : has
+  EXERCISE ||--o{ SESSION_EXERCISE : "used in"
+  SESSION_EXERCISE ||--o{ SET : has
+```
+
+A session *copies* the exercise list of its workout day. Changing the day later never changes old workouts.
+
+**Concepts**
+
+- **IndexedDB and Dexie:** IndexedDB is the browser's database. Dexie makes it pleasant to use. The schema in `db.ts` lists only the fields you search by, not all fields.
+- **Repository pattern:** the rest of the app calls `exercises.getAll()` and doesn't know Dexie exists.
+- **Dependency injection:** `RepositoriesContext` hands the repositories to the ViewModels. Tests hand over ones with an in-memory database.
+- **Pure function:** same input, same output, no side effects. `searchExercises(exercises, query)` is one, so its tests are short.
+- **`normalize()`:** removes case and punctuation, so "pullup", "pull up" and "Pull-Up" match.
+- **Union types:** `MuscleGroup` can only be one of a fixed list, so a typo is a compile error.
+- **Archive instead of delete:** an exercise you hide stays in the database, because old workouts still point to it.
+
+---
+
+## Phase 2: Home and logging
+
+**Built:** the home screen, the live workout, rest timer, PRs and the summary.
+
+| Layer | File | Job |
+|---|---|---|
+| Model | `src/domain/sets.ts` | Pre-fill, reading typed numbers, PRs, best set |
+| Model | `src/domain/restTimer.ts` | Is rest running, over or off? |
+| Model | `src/data/repositories/SessionRepository.ts` | Everything about sessions and sets |
+| ViewModel | `useSessionEditor.ts` | Editing exercises and sets, used by two screens |
+| ViewModel | `useActiveWorkoutViewModel.ts` | Adds clock, rest, finish and discard |
+| View | `ActiveWorkoutView.tsx`, `ExerciseCard.tsx`, `RestCard.tsx` | Draw it |
+
+**What happens when you tick a set**
+
+1. `ExerciseCard` calls `toggleSet(set)`.
+2. The ViewModel checks `canComplete()`. Without reps the field is marked and nothing is saved.
+3. `SessionRepository.setCompleted()` saves the tick and recalculates the PRs of that exercise, in one transaction.
+4. The ViewModel saves the rest timer.
+5. The live query fires. The row turns blue, or glows with "NEW PR".
+
+**Concepts**
+
+- **`useState` / `useEffect` / `useRef`:** remembered value that redraws / connection to something outside React / remembered value that does *not* redraw.
+- **`useLiveQuery`:** runs a database query and runs it again when that data changes.
+- **Transaction:** several writes that all succeed or all fail.
+- **Store the end, not the countdown:** iOS freezes an app in the background, so a counter would stop. MRNY saves *when* rest ends and calculates what is left. The workout clock uses the start time the same way.
+- **Discriminated union:** `RestState` is `running`, `over` or `off`. Only `running` has `secondsLeft`, and TypeScript checks that.
+- **Wake Lock** keeps the screen on. **Web Audio** makes the beep, and iOS only allows it after a tap, so ticking a set "unlocks" it.
+
+**Decisions**
+
+- The first time you do an exercise sets the baseline. A PR needs something to beat.
+- PRs are calculated from the whole history, so they stay right after you edit or delete an old workout.
+- Empty weight means body weight and shows as "BW × 12".
+- Weight and reps can be `null`. An empty field is not the same as zero.
+
+---
+
+## Phase 3: history
+
+**Built:** calendar, session list, session detail, editing and deleting.
+
+| Layer | File | Job |
+|---|---|---|
+| Model | `src/domain/weeks.ts`, `groupBy.ts`, `stats.ts` | Dates, grouping, totals |
+| ViewModel | `useHistoryViewModel.ts` | Visible month, selected day, list |
+| ViewModel | `useSessionDetailViewModel.ts`, `useSessionEditViewModel.ts` | One session: read, delete, edit |
+| View | `HistoryView.tsx`, `SessionDetailView.tsx`, `SessionEditView.tsx` | Draw them |
+
+**Concepts**
+
+- **Derived state:** only `monthOffset` and `selectedDay` are stored. The list and totals are calculated from them, so they can never disagree.
+- **Reuse through hooks:** editing an old workout uses the same `useSessionEditor` and `SessionEditor` as the live one.
+- **URL parameters:** `/history/:id` gives the id through `useParams()`.
+- **Lists and `key`:** React uses `key` to know which row is which.
+- **Day keys:** "which day" is the text `2026-12-10` in local time. Comparing milliseconds would go wrong around midnight.
+
+---
+
+## Phase 4: progress
+
+**Built:** week stats, sets per muscle, body weight and the exercise chart.
+
+| Layer | File | Job |
+|---|---|---|
+| Model | `src/domain/stats.ts` | `weekStats`, `exerciseProgress`, `bodyWeightSummary` |
+| Model | `src/domain/chart.ts` | Round numbers and month labels for the axes |
+| ViewModel | `useProgressViewModel.ts`, `useExerciseProgressViewModel.ts` | Chosen week or range, display text |
+| View | `ProgressView.tsx`, `ExerciseProgressView.tsx`, `components/TrendChart.tsx` | Draw them |
+
+**Concepts**
+
+- **Nothing calculated is stored.** Volume and stats come from the sets each time, so they are always right. The data is small enough for that to be fast.
+- **Volume** = weight × reps, added up over completed sets.
+- **Wrapping a library:** only `TrendChart` knows Recharts. Replacing the library would change one file.
+- **One body weight per day:** the database has a unique index on the date, and logging again replaces the value.
+- **Controlled input:** the field's text lives in React state, so "77,9" can be read as 77.9.
+
+---
+
+## Phase 5: streak and awards
+
+**Built:** weekly streak, 31 awards and the celebration.
+
+| Layer | File | Job |
+|---|---|---|
+| Model | `src/domain/streak.ts` | `computeStreak()` |
+| Model | `src/domain/awards.ts` | The list, `evaluateAwards()`, `awardProgress()` |
+| Model | `src/data/services/refreshAwards.ts` | Check the history, save new awards |
+| ViewModel | `useAwardsViewModel.ts`, `useAwardUnlockedViewModel.ts` | Badge grid, celebration queue |
+| View | `AwardsView.tsx`, `AwardUnlockedView.tsx`, `AwardBadge.tsx` | Draw them |
+
+**Rules**
+
+- The streak counts weeks (Monday to Sunday) in which you hit your goal. The current week can't break it before Sunday ends.
+- Each goal is stored with the week it starts in. Changing your goal today doesn't change old weeks.
+- An earned award stays earned, even if you delete a workout.
+
+**Concepts**
+
+- **Data-driven design:** awards are a list of objects. A new one is mostly a new entry, not new code.
+- **Idempotent:** running `refreshAwards` twice gives nothing extra. The database also refuses a second copy of an award.
+- **`Map`:** finds a value by key, for example the date of an award by its id.
+- **SVG and CSS animation:** the badge is drawn with polygons. The confetti is pure CSS and stays still when "Reduce Motion" is on.
+
+---
+
+## Phase 6: backup, settings and polish
+
+**Built:** settings, export and import, warnings and an error screen.
+
+| Layer | File | Job |
+|---|---|---|
+| Model | `src/domain/backup.ts` | Create a backup, check one completely |
+| Model | `src/data/repositories/BackupRepository.ts` | Read everything, replace everything |
+| Model | `src/data/services/` | Share sheet, sound, wake lock, storage |
+| ViewModel | `useSettingsViewModel.ts` | Settings and the import steps |
+| View | `SettingsView.tsx`, `components/ErrorScreen.tsx` | Draw them |
+
+**How import stays safe**
+
+1. Read the file as text.
+2. `parseBackup()` checks every field and every link between tables. One problem rejects the whole file.
+3. You see what is inside and confirm.
+4. `replaceAll()` runs in one transaction. If it fails, the old data is still there.
+
+**Concepts**
+
+- **`unknown` instead of `any`:** a file can contain anything. `unknown` forces you to check it before use.
+- **Result type:** `parseBackup` returns `{ ok: true, backup }` or `{ ok: false, error }`, so the caller can't forget the error.
+- **Schema version:** the database and backups carry a version number. To change the tables, add `version(2)` with an `upgrade` and keep `version(1)`. Dexie then converts existing data.
+- **User activation:** iOS opens the share sheet only right after a tap. So the data is loaded before you tap Export.
+- **Error boundary:** `ErrorScreen` catches crashes while drawing. It is the only class component, because React has no hook for it.
+
+**A real bug to learn from:** `useLayoutEffect(() => window.scrollTo(0, 0))` returned the result of `scrollTo`. React treats whatever an effect returns as its clean-up function. In the test browser that result was not a function, so the app crashed on every screen change. The fix was curly braces, so the effect returns nothing. Type checks and unit tests had passed. Only using the real app showed it.
+
+---
+
+## Phase 7: portfolio
+
+**Built:** the README, this document and version 1.0.0.
+
+**Tests**
+
+| Kind | Example | Checks |
+|---|---|---|
+| Domain | `domain/streak.test.ts` | Rules, without a browser or database |
+| Repository | `data/repositories/repositories.test.ts` | Saving, PR updates, restore, with an in-memory database |
+| ViewModel | `features/workout/useActiveWorkoutViewModel.test.ts` | A whole flow without drawing anything |
+
+**Questions you may get about this project**
+
+- *Why no server?* The gym often has bad reception, and one user doesn't need accounts. The cost: no sync, so backups are manual.
+- *Why IndexedDB and not localStorage?* It has tables, indexes and transactions, and stores far more.
+- *Why MVVM in React?* Custom hooks fit the ViewModel role, and screens can be tested without drawing them.
+- *What would you improve?* Automatic backup or sync, and loading Recharts only when a chart is opened.
+
+## Try it yourself
+
+1. Run `npm run dev`. Change `--accent` in `tokens.css`, look, and undo it.
+2. In `sets.ts`, change `<= heaviest` to `< heaviest` in `findPRs`. Run `npm test` and read which test fails and why. Undo it.
+3. Add a "200 workouts" award in `awards.ts` and find it in the app. Some tests count the awards, so update them too.
+4. Draw the path of one tap from `ExerciseCard` to the database and back, without looking.

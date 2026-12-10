@@ -1,53 +1,21 @@
-import { act, renderHook } from '@testing-library/react';
+import { act, waitFor } from '@testing-library/react';
 import { expect, it } from 'vitest';
-import type { AppEnvironment } from '../../data/appEnvironment';
+import { createTestRepositories, renderViewModel } from '../../app/testApp';
 import { useHomeViewModel } from './useHomeViewModel';
 
-function fakeEnvironment(installed: boolean) {
-  let online = true;
-  let notify = () => {};
-  let finishSaving = () => {};
-  const saved = new Promise<void>((resolve) => {
-    finishSaving = resolve;
-  });
-  const environment: AppEnvironment = {
-    isInstalled: () => installed,
-    isOnline: () => online,
-    whenOfflineReady: () => saved,
-    onConnectionChange: (callback) => {
-      notify = callback;
-      return () => {};
-    },
-  };
-  return {
-    environment,
-    finishSaving: () => finishSaving(),
-    goOffline: () => {
-      online = false;
-      notify();
-    },
-  };
-}
+it('starts a workout day and then offers to resume it', async () => {
+  const repos = createTestRepositories();
+  const exerciseIds = ['seed-bench-press', 'seed-pec-deck', 'seed-dips', 'seed-skull-crusher'];
+  await repos.templates.create({ name: 'Chest & Triceps', exerciseIds });
+  const { result } = renderViewModel(useHomeViewModel, repos);
 
-it('goes from saving to ready once the files are stored', async () => {
-  const fake = fakeEnvironment(true);
-  const { result } = renderHook(() => useHomeViewModel(fake.environment));
-  expect(result.current.headline).toBe('Getting ready');
+  await waitFor(() => expect(result.current.vm).not.toBeNull());
+  expect(result.current.vm?.ring).toEqual({ text: '0/4', fraction: 0, headline: '4 more to go' });
+  const card = result.current.vm?.cards[0];
+  expect(card?.meta).toBe('4 exercises · Not done yet');
+  expect(card?.chips).toEqual(['Bench Press', 'Pec Deck', 'Dips', '+1']);
 
-  await act(async () => fake.finishSaving());
-  expect(result.current.headline).toBe('Ready to train');
-});
-
-it('asks to install when opened in the browser', async () => {
-  const fake = fakeEnvironment(false);
-  const { result } = renderHook(() => useHomeViewModel(fake.environment));
-  await act(async () => fake.finishSaving());
-  expect(result.current.headline).toBe('Add to home screen');
-});
-
-it('shows when the connection drops', () => {
-  const fake = fakeEnvironment(true);
-  const { result } = renderHook(() => useHomeViewModel(fake.environment));
-  act(() => fake.goOffline());
-  expect(result.current.rows.at(-1)?.value).toBe('Offline');
+  act(() => result.current.vm?.startDay(card?.id ?? ''));
+  await waitFor(() => expect(result.current.path).toBe('/workout'));
+  await waitFor(() => expect(result.current.vm?.resume?.name).toBe('Chest & Triceps'));
 });

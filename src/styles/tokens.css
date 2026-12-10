@@ -1,5 +1,7 @@
 /* Design tokens: the only place where raw colours, sizes and fonts are written. */
 :root {
+  color-scheme: dark;
+
   /* Colours */
   --bg: #000000;
   --surface: #1c1c1e;
@@ -10,42 +12,112 @@
   --accent-tint: #071a1e;
   --accent-tint-2: #0e2a30;
   --accent-row: rgba(92, 225, 242, 0.08);
+  --accent-area: rgba(92, 225, 242, 0.1);
+  --accent-halo: rgba(92, 225, 242, 0.25);
   --accent-glow: 0 0 0 1.5px #5ce1f2, 0 0 18px rgba(92, 225, 242, 0.35);
+  --accent-outline: 0 0 0 2px #5ce1f2;
+  --badge-glow: drop-shadow(0 0 22px rgba(92, 225, 242, 0.45));
+  --today-ring: 0 0 0 2px #1c1c1e, 0 0 0 3px #5ce1f2;
   --icon-pad: #0e3a42;
   --icon-plate: #1d5560;
   --text: #ffffff;
+  --text-soft: #e5e5ea;
+  --text-dim: #aeaeb2;
   --text-2: #98989f;
   --text-3: #8e8e93;
+  --text-tint: #cfeff4;
+  --text-off: #5c5c61;
+  --white: #ffffff;
+  --on-white: #000000;
+  --backdrop: rgba(0, 0, 0, 0.6);
+  --locked-fill: #141416;
+  --locked-line: #48484a;
+  --locked-inner: #1f1f22;
 
   /* Fonts */
   --font-display: 'Barlow Condensed', sans-serif;
   --font-body: 'Inter', system-ui, sans-serif;
-  --size-title: 48px;
-  --size-card-title: 28px;
-  --size-body: 15px;
-  --size-small: 14px;
-  --size-label: 12px;
-  --label-spacing: 1.2px;
+  --fs-10: 10px;
+  --fs-11: 11px;
+  --fs-12: 12px;
+  --fs-13: 13px;
+  --fs-14: 14px;
+  --fs-15: 15px;
+  --fs-16: 16px;
+  --fs-17: 17px;
+  --fs-18: 18px;
+  --fs-20: 20px;
+  --fs-22: 22px;
+  --fs-24: 24px;
+  --fs-26: 26px;
+  --fs-28: 28px;
+  --fs-30: 30px;
+  --fs-32: 32px;
+  --fs-34: 34px;
+  --fs-36: 36px;
+  --fs-40: 40px;
+  --fs-44: 44px;
+  --fs-48: 48px;
+  --fs-52: 52px;
+  --fs-60: 60px;
+  --track-title: 0.5px;
+  --track-badge: 0.8px;
+  --track-label: 1.2px;
+  --track-wide: 2px;
+
+  /* Spacing */
+  --sp-2: 2px;
+  --sp-4: 4px;
+  --sp-6: 6px;
+  --sp-8: 8px;
+  --sp-10: 10px;
+  --sp-12: 12px;
+  --sp-14: 14px;
+  --sp-16: 16px;
+  --sp-18: 18px;
+  --sp-20: 20px;
+  --sp-24: 24px;
+  --sp-32: 32px;
 
   /* Corner radii */
   --radius-card-lg: 28px;
   --radius-card: 22px;
+  --radius-card-sm: 20px;
+  --radius-tile: 14px;
+  --radius-tile-lg: 18px;
   --radius-input: 14px;
+  --radius-field: 10px;
+  --radius-badge: 8px;
   --radius-pill: 999px;
 
-  /* Spacing */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 14px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 32px;
-  --tap: 44px;
-
-  /* Sizes of individual elements */
-  --dot: 10px;
+  /* Sizes */
   --hairline: 1px;
+  --tap: 44px;
+  --control: 48px;
+  --control-lg: 52px;
+  --chip: 36px;
+  --row: 56px;
+  --play: 60px;
+  --tile-sm: 44px;
+  --tile-md: 48px;
+  --tile-lg: 52px;
+  --tile-xl: 64px;
+  --tile-2xl: 72px;
+  --ring: 112px;
+  --dot: 10px;
+  --dot-sm: 6px;
+  --day: 30px;
+  --bar: 10px;
+  --bar-thin: 4px;
+  --badge: 72px;
+  --badge-lg: 200px;
+  --badge-bar: 64px;
   --logo-width: 200px;
+  --logo-width-sm: 96px;
+  --text-width: 300px;
+  --app-width: 480px;
+  --set-columns: 34px minmax(0, 1fr) 66px 56px 44px;
+  --muscle-columns: 74px minmax(0, 1fr) 24px;
 
   /* iPhone notch and home bar */
   --safe-top: env(safe-area-inset-top, 0px);
@@ -53,11 +125,13 @@
 
   /* Tab bar */
   --tabbar-bg: rgba(40, 40, 44, 0.72);
+  --tabbar-active: rgba(0, 0, 0, 0.5);
   --tabbar-border: rgba(255, 255, 255, 0.1);
   --tabbar-blur: blur(20px);
   --tabbar-height: 68px;
   --tabbar-radius: 34px;
   --tabbar-side: 18px;
+  --tabbar-bottom: max(18px, calc(var(--safe-bottom) - 8px));
 }
 
 /* Machine icon fills */

@@ -1,0 +1,123 @@
+.screen,
+.withTabs {
+  max-width: var(--app-width);
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: calc(var(--safe-top) + var(--sp-14)) var(--sp-16) calc(var(--safe-bottom) + var(--sp-24));
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-14);
+}
+
+.withTabs {
+  padding-bottom: calc(var(--tabbar-bottom) + var(--tabbar-height) + var(--sp-24));
+}
+
+.header {
+  min-height: var(--tap);
+  padding: 0 var(--sp-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-12);
+}
+
+.title,
+.titleSmall,
+.formTitle,
+.sectionTitle {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: var(--track-title);
+  text-transform: uppercase;
+}
+
+.title {
+  font-size: var(--fs-48);
+}
+
+.titleSmall {
+  font-size: var(--fs-44);
+}
+
+.topBar {
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-12);
+}
+
+.back {
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+}
+
+.formBar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--sp-8);
+}
+
+.formTitle {
+  font-size: var(--fs-22);
+}
+
+.cancel {
+  justify-self: start;
+  min-height: var(--tap);
+  padding: 0 var(--sp-4);
+  color: var(--text-soft);
+  font-size: var(--fs-16);
+  font-weight: 500;
+}
+
+.save {
+  justify-self: end;
+  min-height: var(--tap);
+  padding: 0 var(--sp-18);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--fs-16);
+  font-weight: 700;
+}
+
+.save:disabled {
+  background: var(--surface-2);
+  color: var(--text-3);
+}
+
+.section {
+  min-height: var(--tap);
+  padding: 0 var(--sp-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-8);
+}
+
+.sectionTitle {
+  font-size: var(--fs-24);
+}
+
+.labelRow {
+  padding: var(--sp-6) var(--sp-4) 0;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-8);
+}
+
+.label {
+  color: var(--text-2);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+}

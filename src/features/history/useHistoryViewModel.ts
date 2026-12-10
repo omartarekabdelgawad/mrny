@@ -1,0 +1,69 @@
+import { addMonths, format, getDaysInMonth, isSameMonth, setDate, startOfMonth } from 'date-fns';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
+import { useRepositories } from '../../app/RepositoriesContext';
+import { useNow } from '../../app/useNow';
+import { formatDuration, formatNumber, plural } from '../../domain/format';
+import { groupBy } from '../../domain/groupBy';
+import { sessionStats } from '../../domain/stats';
+import { dayKey, fromDayKey } from '../../domain/weeks';
+
+export function useHistoryViewModel() {
+  const repos = useRepositories();
+  const navigate = useNavigate();
+  const now = useNow();
+  const history = useLiveQuery(() => repos.sessions.getHistory(), [repos]);
+  const [monthOffset, setMonthOffset] = useState(0);
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
+
+  const month = addMonths(startOfMonth(now), monthOffset);
+  const inMonth = (history ?? []).filter((item) => isSameMonth(item.session.startedAt, month));
+  const byDay = groupBy(inMonth, (item) => dayKey(item.session.startedAt));
+  const shown = selectedDay ? (byDay.get(selectedDay) ?? []) : inMonth;
+  const changeMonth = (by: number) => {
+    setMonthOffset((offset) => offset + by);
+    setSelectedDay(null);
+  };
+
+  return {
+    loading: history === undefined,
+    month: format(month, 'MMMM yyyy'),
+    monthSummary: `${plural(inMonth.length, 'workout')} ${monthOffset === 0 ? 'this month' : `in ${format(month, 'MMMM')}`}`,
+    previousMonth: () => changeMonth(-1),
+    nextMonth: monthOffset < 0 ? () => changeMonth(1) : undefined,
+    /** Empty cells before the 1st, so it lands under the right weekday (Monday first). */
+    blanks: (month.getDay() + 6) % 7,
+    days: Array.from({ length: getDaysInMonth(month) }, (_, index) => {
+      const date = setDate(month, index + 1);
+      const key = dayKey(date);
+      const trained = byDay.has(key);
+      return {
+        key,
+        number: index + 1,
+        label: `${format(date, 'EEEE d MMMM')}${trained ? ', trained' : ''}`,
+        trained,
+        today: key === dayKey(now),
+        selected: key === selectedDay,
+        select: trained ? () => setSelectedDay((day) => (day === key ? null : key)) : undefined,
+      };
+    }),
+    listTitle: selectedDay ? format(fromDayKey(selectedDay), 'EEEE d MMMM') : 'Sessions',
+    showAll: selectedDay ? () => setSelectedDay(null) : undefined,
+    emptyText: history?.length ? 'No workouts in this month.' : 'Finish your first workout and it shows up here.',
+    sessions: shown
+      .map((item) => {
+        const stats = sessionStats(item);
+        return {
+          id: item.session.id,
+          name: item.session.name,
+          weekday: format(item.session.startedAt, 'EEE'),
+          day: format(item.session.startedAt, 'd'),
+          meta: `${formatDuration(stats.durationMs)} · ${plural(stats.sets, 'set')} · ${formatNumber(Math.round(stats.volumeKg))} kg`,
+          pr: stats.prs ? plural(stats.prs, 'PR') : null,
+        };
+      })
+      .reverse(),
+    open: (id: string) => void navigate(`/history/${id}`),
+  };
+}

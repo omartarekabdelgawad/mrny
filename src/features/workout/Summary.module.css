@@ -1,0 +1,81 @@
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-8);
+  text-align: center;
+}
+
+.circle {
+  width: var(--tile-2xl);
+  height: var(--tile-2xl);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  display: grid;
+  place-items: center;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--fs-40);
+  font-weight: 700;
+  letter-spacing: var(--track-title);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.subtitle {
+  color: var(--text-2);
+  font-size: var(--fs-14);
+}
+
+.badge {
+  display: flex;
+}
+
+.pr {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-12);
+}
+
+.prText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.prName {
+  font-weight: 600;
+}
+
+.prWas {
+  color: var(--text-2);
+  font-size: var(--fs-12);
+}
+
+.prNow {
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: var(--fs-24);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.change {
+  color: var(--text-soft);
+  font-size: var(--fs-14);
+  line-height: 1.45;
+}
+
+.change b {
+  color: var(--text);
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-10);
+}

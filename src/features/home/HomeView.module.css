@@ -1,90 +1,314 @@
-.screen {
-  min-height: 100dvh;
-  padding: calc(var(--safe-top) + var(--space-4)) var(--space-4) calc(var(--safe-bottom) + var(--space-6));
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+.settings {
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  display: grid;
+  place-items: center;
 }
 
-.title {
-  padding: 0 var(--space-1);
+.resume {
+  min-height: var(--row);
+  padding: var(--sp-10) var(--sp-16);
+  border-radius: var(--radius-card);
+  background: var(--accent);
+  color: var(--on-accent);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-10);
+}
+
+.resumeText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.resumeLabel {
+  font-size: var(--fs-12);
+  font-weight: 600;
+}
+
+.resumeName,
+.resumeClock {
   font-family: var(--font-display);
+  font-size: var(--fs-24);
   font-weight: 700;
-  font-size: var(--size-title);
   line-height: 1;
-  letter-spacing: 0.5px;
   text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
 }
 
-.hero {
-  padding: var(--space-6) var(--space-5);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-  border-radius: var(--radius-card-lg);
+.hint {
+  padding: var(--sp-14) var(--sp-16);
+  border-radius: var(--radius-card-sm);
   background: var(--accent-tint);
-}
-
-.headline {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: var(--size-card-title);
-  line-height: 1;
-  color: var(--accent);
-  text-transform: uppercase;
-}
-
-.detail {
-  margin-top: var(--space-2);
-  font-size: var(--size-small);
+  color: var(--text-tint);
+  display: flex;
+  gap: var(--sp-12);
+  font-size: var(--fs-13);
   line-height: 1.45;
-  color: var(--text-2);
 }
 
-.card {
-  padding: var(--space-5) var(--space-5) var(--space-2);
+.hint svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.week {
+  padding: var(--sp-20) var(--sp-20) var(--sp-10);
   border-radius: var(--radius-card-lg);
   background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-14);
+}
+
+.weekTop {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-18);
+}
+
+.ring {
+  flex: none;
+  position: relative;
+  width: var(--ring);
+  height: var(--ring);
+}
+
+.track,
+.fill {
+  fill: none;
+  stroke: var(--accent-tint-2);
+  stroke-width: 14;
+}
+
+.fill {
+  stroke: var(--accent);
+  stroke-linecap: round;
+}
+
+.ringText {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.ringCount {
+  font-family: var(--font-display);
+  font-size: var(--fs-34);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ringLabel {
+  color: var(--text-2);
+  font-size: var(--fs-10);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.weekText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-8);
 }
 
 .label {
-  font-size: var(--size-label);
+  color: var(--text-2);
+  font-size: var(--fs-12);
   font-weight: 600;
-  letter-spacing: var(--label-spacing);
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
-  color: var(--text-2);
 }
 
-.rows {
-  list-style: none;
+.headline {
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: var(--fs-28);
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
 }
 
-.row {
-  min-height: var(--tap);
+.days {
+  margin-top: var(--sp-4);
   display: flex;
-  align-items: center;
   justify-content: space-between;
+  gap: var(--sp-4);
 }
 
-.row + .row {
-  border-top: var(--hairline) solid var(--surface-2);
-}
-
-.value {
+.day {
+  flex: 1;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: var(--space-2);
-  color: var(--text-2);
+  gap: var(--sp-6);
 }
 
-.dot,
-.dotOn {
+.letter,
+.letterToday {
+  color: var(--text-2);
+  font-size: var(--fs-11);
+}
+
+.letterToday {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.dot {
   width: var(--dot);
   height: var(--dot);
   border-radius: var(--radius-pill);
   background: var(--surface-2);
 }
 
-.dotOn {
+.dot[data-trained='true'] {
   background: var(--accent);
+}
+
+.dot[data-today='true'] {
+  box-shadow: var(--today-ring);
+}
+
+.streak {
+  min-height: var(--control-lg);
+  border-top: var(--hairline) solid var(--surface-2);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-8);
+}
+
+.flame {
+  color: var(--accent);
+}
+
+.flame path {
+  fill: var(--accent-tint-2);
+}
+
+.streakText {
+  flex: 1;
+  font-family: var(--font-display);
+  font-size: var(--fs-22);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.awards {
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  gap: var(--sp-4);
+}
+
+.edit {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  justify-content: center;
+  padding: 0 var(--sp-4);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+}
+
+.create {
+  min-height: var(--control);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  display: grid;
+  place-items: center;
+  font-size: var(--fs-16);
+  font-weight: 700;
+}
+
+.card {
+  padding: var(--sp-20);
+  border-radius: var(--radius-card-lg);
+  background: var(--accent-tint);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-14);
+}
+
+.cardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.cardIcon {
+  width: var(--tile-md);
+  height: var(--tile-md);
+  border-radius: var(--radius-tile);
+  background: var(--accent-tint-2);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+}
+
+.play {
+  width: var(--play);
+  height: var(--play);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  display: grid;
+  place-items: center;
+}
+
+.play:disabled {
+  background: var(--accent-tint-2);
+  color: var(--icon-plate);
+}
+
+.cardName {
+  font-family: var(--font-display);
+  font-size: var(--fs-34);
+  font-weight: 700;
+  line-height: 1;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+.cardMeta {
+  margin-top: var(--sp-6);
+  color: var(--text-2);
+  font-size: var(--fs-14);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-8);
+}
+
+.chip {
+  padding: var(--sp-6) var(--sp-12);
+  border-radius: var(--radius-pill);
+  background: var(--accent-tint-2);
+  color: var(--text-tint);
+  font-size: var(--fs-13);
+  font-weight: 500;
+}
+
+.warning {
+  color: var(--text-soft);
+  line-height: 1.45;
 }

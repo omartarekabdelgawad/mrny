@@ -1,0 +1,66 @@
+.chevron {
+  flex: none;
+  color: var(--text-3);
+}
+
+.check,
+.checkOn {
+  flex: none;
+  width: var(--day);
+  height: var(--day);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: transparent;
+  display: grid;
+  place-items: center;
+}
+
+.checkOn {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.footer {
+  position: sticky;
+  bottom: calc(var(--safe-bottom) + var(--sp-12));
+  display: grid;
+}
+
+.identity {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-12);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-8);
+}
+
+.icons {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--sp-8);
+}
+
+.icon,
+.iconOn {
+  height: var(--tile-xl);
+  border-radius: var(--sp-16);
+  background: var(--surface);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+}
+
+.iconOn {
+  background: var(--accent-tint);
+  box-shadow: var(--accent-outline);
+}
+
+.note {
+  color: var(--text-2);
+  font-size: var(--fs-13);
+  line-height: 1.45;
+}

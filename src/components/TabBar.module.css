@@ -1,0 +1,37 @@
+.bar {
+  position: fixed;
+  z-index: 10;
+  right: var(--tabbar-side);
+  bottom: var(--tabbar-bottom);
+  left: var(--tabbar-side);
+  max-width: calc(var(--app-width) - 2 * var(--tabbar-side));
+  height: var(--tabbar-height);
+  margin: 0 auto;
+  padding: var(--sp-6);
+  border: var(--hairline) solid var(--tabbar-border);
+  border-radius: var(--tabbar-radius);
+  background: var(--tabbar-bg);
+  -webkit-backdrop-filter: var(--tabbar-blur);
+  backdrop-filter: var(--tabbar-blur);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-4);
+}
+
+.tab,
+.active {
+  border-radius: var(--radius-card-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  color: var(--text-soft);
+  font-size: var(--fs-11);
+  font-weight: 600;
+}
+
+.active {
+  background: var(--tabbar-active);
+  color: var(--accent);
+}

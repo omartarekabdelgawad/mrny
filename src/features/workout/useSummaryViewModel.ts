@@ -1,0 +1,73 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router';
+import { useRepositories } from '../../app/RepositoriesContext';
+import { formatClock, formatDay, formatNumber } from '../../domain/format';
+import { maxWeight } from '../../domain/sets';
+import { sessionStats } from '../../domain/stats';
+import { applyDiff, diffTemplate } from '../../domain/templateDiff';
+
+export function useSummaryViewModel() {
+  const { id = '' } = useParams();
+  const repos = useRepositories();
+  const navigate = useNavigate();
+  const [kept, setKept] = useState(false);
+  const data = useLiveQuery(async () => {
+    const [history, exercises] = await Promise.all([repos.sessions.getHistory(), repos.exercises.getAll()]);
+    const detail = history.find((item) => item.session.id === id) ?? null;
+    const templateId = detail?.session.templateId;
+    const template = templateId ? await repos.templates.get(templateId) : null;
+    return { history, exercises, detail, template };
+  }, [repos, id]);
+
+  const missing = data?.detail === null;
+  useEffect(() => {
+    if (missing) void navigate('/', { replace: true });
+  }, [missing, navigate]);
+
+  if (!data?.detail) return null;
+  const { detail, history, exercises, template } = data;
+  const { session } = detail;
+  const stats = sessionStats(detail);
+
+  const prs = detail.exercises
+    .filter((item) => item.sets.some((set) => set.isPR))
+    .map(({ entry, exercise, sets }) => {
+      const before = history
+        .filter((item) => item.session.startedAt < session.startedAt)
+        .flatMap((item) => item.exercises)
+        .filter((item) => item.entry.exerciseId === entry.exerciseId)
+        .flatMap((item) => item.sets);
+      return {
+        id: exercise.id,
+        name: exercise.name,
+        iconId: exercise.iconId,
+        was: `was ${formatNumber(maxWeight(before))} kg`,
+        now: `${formatNumber(maxWeight(sets))} kg`,
+      };
+    });
+
+  const nameOf = (exerciseId: string) => exercises.find((exercise) => exercise.id === exerciseId)?.name ?? '';
+  const diff = template && diffTemplate(template.exerciseIds, detail.exercises.map((item) => item.entry.exerciseId));
+
+  return {
+    subtitle: `${session.name} · ${formatDay(session.startedAt, Date.now())}`,
+    stats: [
+      { label: 'Duration', value: formatClock(stats.durationMs) },
+      { label: 'Sets', value: String(stats.sets) },
+      { label: 'Volume', value: formatNumber(Math.round(stats.volumeKg)), unit: 'kg' },
+      { label: 'Exercises', value: String(stats.exercises) },
+    ],
+    prTitle: `${prs.length} NEW ${prs.length === 1 ? 'PR' : 'PRS'}`,
+    prs,
+    templateChange:
+      template && diff && !kept
+        ? { day: template.name, added: diff.added.map(nameOf).join(', '), skipped: diff.skipped.map(nameOf).join(', ') }
+        : null,
+    keepTemplate: () => setKept(true),
+    updateTemplate: () => {
+      if (template && diff) void repos.templates.update(template.id, { exerciseIds: applyDiff(template.exerciseIds, diff) });
+    },
+    done: () => void navigate('/', { replace: true }),
+  };
+}

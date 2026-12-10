@@ -1,53 +1,90 @@
-import { useEffect, useState } from 'react';
-import { browserEnvironment, type AppEnvironment } from '../../data/appEnvironment';
-import { getSetupStage, type SetupStage } from '../../domain/setupStage';
+import { addDays } from 'date-fns';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { useNavigate } from 'react-router';
+import { useRepositories } from '../../app/RepositoriesContext';
+import { useNow } from '../../app/useNow';
+import { isInstalled } from '../../data/services/environment';
+import { formatClock, formatDay, plural } from '../../domain/format';
+import { sessionsInWeek } from '../../domain/stats';
+import { computeStreak } from '../../domain/streak';
+import { dayKey, weekStart } from '../../domain/weeks';
 
-const MESSAGES: Record<SetupStage, { headline: string; detail: string }> = {
-  saving: {
-    headline: 'Getting ready',
-    detail: 'Saving MRNY on your phone. Keep this page open for a few seconds.',
-  },
-  install: {
-    headline: 'Add to home screen',
-    detail: 'In Safari, tap Share, then Add to Home Screen. Then open MRNY from its icon.',
-  },
-  ready: {
-    headline: 'Ready to train',
-    detail: 'MRNY is installed and works without internet.',
-  },
-};
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const CHIPS = 3;
 
-export interface StatusRow {
-  label: string;
-  value: string;
-  done: boolean;
+export interface DayCard {
+  id: string;
+  name: string;
+  meta: string;
+  chips: string[];
 }
 
-export function useHomeViewModel(environment: AppEnvironment = browserEnvironment) {
-  const [offlineReady, setOfflineReady] = useState(false);
-  const [online, setOnline] = useState(() => environment.isOnline());
+export function useHomeViewModel() {
+  const repos = useRepositories();
+  const navigate = useNavigate();
+  const data = useLiveQuery(async () => {
+    const [templates, exercises, history, settings, active] = await Promise.all([
+      repos.templates.getAll(),
+      repos.exercises.getAll(),
+      repos.sessions.getHistory(),
+      repos.settings.get(),
+      repos.sessions.getActive(),
+    ]);
+    return { templates, exercises, history, settings, active };
+  }, [repos]);
+  const now = useNow(data?.active ? 1000 : 60_000);
 
-  useEffect(() => {
-    let active = true;
-    void environment.whenOfflineReady().then(() => {
-      if (active) setOfflineReady(true);
-    });
-    return () => {
-      active = false;
+  if (!data) return null;
+  const { templates, exercises, history, settings, active } = data;
+
+  const thisWeek = sessionsInWeek(history, now);
+  const trainedDays = new Set(thisWeek.map((item) => dayKey(item.session.startedAt)));
+  const monday = weekStart(now);
+  const days = WEEKDAYS.map((name, index) => {
+    const key = dayKey(addDays(monday, index));
+    return { name, letter: name.charAt(0), trained: trainedDays.has(key), today: key === dayKey(now) };
+  });
+
+  const goal = settings.weeklyGoal;
+  const left = goal - thisWeek.length;
+  const streak = computeStreak(history.map((item) => item.session.startedAt), settings.weeklyGoalHistory, now).current;
+
+  const names = new Map(exercises.map((exercise) => [exercise.id, exercise.name]));
+  const cards: DayCard[] = templates.map((template) => {
+    const last = history.findLast((item) => item.session.templateId === template.id);
+    const exerciseNames = template.exerciseIds.map((id) => names.get(id) ?? '');
+    const extra = exerciseNames.length - CHIPS;
+    return {
+      id: template.id,
+      name: template.name,
+      meta: `${plural(exerciseNames.length, 'exercise')} · ${last ? `Last done ${formatDay(last.session.startedAt, now)}` : 'Not done yet'}`,
+      chips: [...exerciseNames.slice(0, CHIPS), ...(extra > 0 ? [`+${extra}`] : [])],
     };
-  }, [environment]);
+  });
 
-  useEffect(
-    () => environment.onConnectionChange(() => setOnline(environment.isOnline())),
-    [environment],
-  );
+  const start = async (name: string, templateId?: string, exerciseIds: string[] = []) => {
+    await repos.sessions.start({ name, templateId, exerciseIds });
+    void navigate('/workout');
+  };
 
-  const installed = environment.isInstalled();
-  const rows: StatusRow[] = [
-    { label: 'Saved for offline use', value: offlineReady ? 'Yes' : 'Saving…', done: offlineReady },
-    { label: 'Opened from home screen', value: installed ? 'Yes' : 'Not yet', done: installed },
-    { label: 'Connection', value: online ? 'Online' : 'Offline', done: online },
-  ];
-
-  return { ...MESSAGES[getSetupStage({ installed, offlineReady })], rows };
+  const installed = isInstalled();
+  return {
+    ring: {
+      text: `${thisWeek.length}/${goal}`,
+      fraction: Math.min(1, thisWeek.length / goal),
+      headline: left > 0 ? `${left} more to go` : 'Goal hit',
+    },
+    days,
+    streak: streak > 0 ? `${streak}-week streak` : 'Start a streak',
+    cards,
+    resume: active ? { name: active.name, clock: formatClock(now - active.startedAt) } : null,
+    showInstallHint: !installed,
+    showDataWarning: installed && !settings.warningSeen,
+    dismissDataWarning: () => void repos.settings.markWarningSeen(),
+    startDay: (id: string) => {
+      const template = templates.find((item) => item.id === id);
+      if (template) void start(template.name, template.id, template.exerciseIds);
+    },
+    startEmpty: () => void start('Workout'),
+  };
 }

@@ -1,0 +1,95 @@
+.field {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-8);
+}
+
+.label {
+  color: var(--text-2);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+}
+
+.input {
+  width: 100%;
+  height: var(--control);
+  padding: 0 var(--sp-14);
+  border-radius: var(--radius-input);
+  background: var(--surface);
+  font-weight: 500;
+}
+
+.input::placeholder,
+.searchInput::placeholder {
+  color: var(--text-3);
+}
+
+.input:focus,
+.search:focus-within {
+  outline: none;
+  box-shadow: var(--accent-outline);
+}
+
+.search {
+  height: var(--control);
+  padding-left: var(--sp-14);
+  border-radius: var(--radius-input);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-10);
+}
+
+.searchIcon {
+  flex: none;
+  color: var(--text-2);
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: none;
+  font-weight: 500;
+}
+
+.searchInput:focus {
+  outline: none;
+}
+
+.clear {
+  width: var(--control);
+  height: var(--control);
+  display: grid;
+  place-items: center;
+}
+
+.clearDot {
+  width: var(--chip);
+  height: var(--chip);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text-soft);
+  display: grid;
+  place-items: center;
+}
+
+.inputLarge {
+  width: 100%;
+  height: var(--tile-2xl);
+  border-radius: var(--radius-input);
+  background: var(--surface-2);
+  font-family: var(--font-display);
+  font-size: var(--fs-44);
+  font-weight: 700;
+  text-align: center;
+}
+
+.inputLarge:focus {
+  outline: none;
+  box-shadow: var(--accent-outline);
+}

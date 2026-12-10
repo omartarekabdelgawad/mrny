@@ -1,0 +1,242 @@
+.calendar {
+  padding: var(--sp-8) var(--sp-12) var(--sp-14);
+  border-radius: var(--sp-24);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+}
+
+.month {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.monthText {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.monthName {
+  font-family: var(--font-display);
+  font-size: var(--fs-22);
+  font-weight: 700;
+  letter-spacing: var(--track-title);
+  text-transform: uppercase;
+}
+
+.monthSummary {
+  color: var(--text-2);
+  font-size: var(--fs-12);
+}
+
+.weekdays,
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+}
+
+.weekdays {
+  color: var(--text-2);
+  font-size: var(--fs-11);
+  font-weight: 600;
+}
+
+.day {
+  height: var(--tap);
+  border-radius: var(--radius-field);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  text-align: center;
+}
+
+.number {
+  color: var(--text-3);
+  font-family: var(--font-display);
+  font-size: var(--fs-18);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.dot {
+  width: var(--dot-sm);
+  height: var(--dot-sm);
+  border-radius: var(--radius-pill);
+}
+
+.day[data-trained='true'] .number {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.day[data-trained='true'] .dot {
+  background: var(--accent);
+}
+
+.day[data-today='true'] .number {
+  width: var(--day);
+  height: var(--day);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+
+.day[data-selected='true'] {
+  background: var(--accent-tint-2);
+}
+
+.session {
+  padding: var(--sp-12) var(--sp-14);
+  border-radius: var(--radius-card-sm);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-14);
+}
+
+.date {
+  flex: none;
+  width: var(--tile-lg);
+  height: var(--tile-lg);
+  border-radius: var(--radius-tile);
+  background: var(--accent-tint);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.dateWeekday {
+  color: var(--accent);
+  font-size: var(--fs-10);
+  font-weight: 700;
+  letter-spacing: var(--track-badge);
+  text-transform: uppercase;
+}
+
+.dateDay {
+  font-family: var(--font-display);
+  font-size: var(--fs-24);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.sessionText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.sessionTop {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-8);
+}
+
+.sessionName {
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-20);
+  font-weight: 700;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+.sessionMeta {
+  color: var(--text-2);
+  font-size: var(--fs-13);
+}
+
+.chevron {
+  flex: none;
+  color: var(--text-3);
+}
+
+.subtitle {
+  margin-top: calc(-1 * var(--sp-8));
+  padding: 0 var(--sp-4);
+  color: var(--text-2);
+  font-size: var(--fs-14);
+}
+
+.exercise {
+  padding: var(--sp-14) var(--sp-16);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-10);
+}
+
+.exerciseTop {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-12);
+}
+
+.exerciseText {
+  flex: 1;
+  min-width: 0;
+}
+
+.exerciseName {
+  font-family: var(--font-display);
+  font-size: var(--fs-24);
+  font-weight: 700;
+  line-height: 1;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+.exerciseMeta {
+  color: var(--text-2);
+  font-size: var(--fs-13);
+}
+
+.set {
+  min-height: var(--day);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-12);
+}
+
+.setNumber {
+  width: var(--sp-20);
+  color: var(--text-2);
+  font-family: var(--font-display);
+  font-size: var(--fs-18);
+  font-weight: 700;
+  text-align: center;
+}
+
+.setValue {
+  flex: 1;
+  font-family: var(--font-display);
+  font-size: var(--fs-20);
+  font-weight: 600;
+}
+
+.note {
+  color: var(--text-soft);
+  font-size: var(--fs-14);
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+.info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--ring);
+  gap: var(--sp-10);
+}

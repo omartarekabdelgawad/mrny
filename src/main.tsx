@@ -11,12 +11,16 @@ import './styles/global.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { MrnyDb } from './data/db';
+import { createRepositories } from './data/repositories';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('index.html has no #root element');
 
+const repositories = createRepositories(new MrnyDb());
+
 createRoot(root).render(
   <StrictMode>
-    <App />
+    <App repositories={repositories} />
   </StrictMode>,
 );

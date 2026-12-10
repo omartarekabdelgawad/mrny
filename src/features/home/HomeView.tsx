@@ -1,38 +1,143 @@
-import { Logo } from '../../components/Logo';
+import { Link } from 'react-router';
+import { Button } from '../../components/Button';
+import { EmptyState } from '../../components/Card';
+import { LineIcon } from '../../components/LineIcon';
+import { Screen, ScreenTitle, SectionTitle } from '../../components/Screen';
+import { Sheet } from '../../components/Sheet';
+import { GoalRing } from './GoalRing';
 import styles from './HomeView.module.css';
 import { useHomeViewModel } from './useHomeViewModel';
 
 export function HomeView() {
-  const { headline, detail, rows } = useHomeViewModel();
+  const vm = useHomeViewModel();
+  if (!vm) return <Screen>{null}</Screen>;
 
   return (
-    <main className={styles.screen}>
-      <h1 className={styles.title}>Workout</h1>
+    <Screen>
+      <ScreenTitle
+        action={
+          <Link to="/settings" className={styles.settings} aria-label="Settings">
+            <LineIcon name="sliders" />
+          </Link>
+        }
+      >
+        Workout
+      </ScreenTitle>
 
-      <section className={styles.hero}>
-        <Logo />
-        <div>
-          <h2 className={styles.headline}>{headline}</h2>
-          <p className={styles.detail}>{detail}</p>
+      {vm.resume && (
+        <Link to="/workout" className={styles.resume}>
+          <span className={styles.resumeText}>
+            <span className={styles.resumeLabel}>Resume workout</span>
+            <span className={styles.resumeName}>{vm.resume.name}</span>
+          </span>
+          <span className={styles.resumeClock}>{vm.resume.clock}</span>
+          <LineIcon name="right" strokeWidth={2.6} />
+        </Link>
+      )}
+
+      {vm.showInstallHint && (
+        <p className={styles.hint}>
+          <LineIcon name="upload" size={22} />
+          <span>
+            On your iPhone, open this page in Safari, tap Share, then <b>Add to Home Screen</b>. Log your workouts only in
+            that app, because it keeps its own data.
+          </span>
+        </p>
+      )}
+
+      <section className={styles.week} aria-label="This week">
+        <div className={styles.weekTop}>
+          <GoalRing text={vm.ring.text} fraction={vm.ring.fraction} />
+          <div className={styles.weekText}>
+            <span className={styles.label}>This week</span>
+            <span className={styles.headline}>{vm.ring.headline}</span>
+            <ul className={styles.days}>
+              {vm.days.map((day) => (
+                <li key={day.name} className={styles.day} aria-label={`${day.name}${day.trained ? ', trained' : ''}`}>
+                  <span className={day.today ? styles.letterToday : styles.letter}>{day.letter}</span>
+                  <span className={styles.dot} data-trained={day.trained} data-today={day.today} />
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
+        <Link to="/awards" className={styles.streak}>
+          <LineIcon name="flame" size={22} className={styles.flame} />
+          <span className={styles.streakText}>{vm.streak}</span>
+          <span className={styles.awards}>
+            Awards
+            <LineIcon name="right" size={16} strokeWidth={2.6} />
+          </span>
+        </Link>
       </section>
 
-      <section className={styles.card} aria-labelledby="status-label">
-        <h2 id="status-label" className={styles.label}>
-          App status
-        </h2>
-        <ul className={styles.rows}>
-          {rows.map((row) => (
-            <li key={row.label} className={styles.row}>
-              <span>{row.label}</span>
-              <span className={styles.value}>
-                {row.value}
-                <span className={row.done ? styles.dotOn : styles.dot} aria-hidden="true" />
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </main>
+      <SectionTitle
+        action={
+          <span className={styles.actions}>
+            <Button variant="text" onClick={vm.startEmpty} disabled={Boolean(vm.resume)}>
+              Empty workout
+            </Button>
+            <Link to="/days" className={styles.edit}>
+              Edit
+            </Link>
+          </span>
+        }
+      >
+        Your days
+      </SectionTitle>
+
+      {vm.cards.length === 0 && (
+        <EmptyState title="Create your first workout day">
+          <p>A workout day is a list of exercises you do together, for example Chest &amp; Triceps.</p>
+          <Link to="/days/new" className={styles.create}>
+            New workout day
+          </Link>
+        </EmptyState>
+      )}
+
+      {vm.cards.map((card) => (
+        <article key={card.id} className={styles.card}>
+          <div className={styles.cardTop}>
+            <span className={styles.cardIcon}>
+              <LineIcon name="dumbbell" size={26} />
+            </span>
+            <button
+              type="button"
+              className={styles.play}
+              onClick={() => vm.startDay(card.id)}
+              disabled={Boolean(vm.resume)}
+              aria-label={`Start ${card.name}`}
+            >
+              <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
+              </svg>
+            </button>
+          </div>
+          <div>
+            <h3 className={styles.cardName}>{card.name}</h3>
+            <p className={styles.cardMeta}>{card.meta}</p>
+          </div>
+          <ul className={styles.chips}>
+            {card.chips.map((chip) => (
+              <li key={chip} className={styles.chip}>
+                {chip}
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))}
+
+      {vm.showDataWarning && (
+        <Sheet title="Your data lives here" onClose={vm.dismissDataWarning}>
+          <p className={styles.warning}>
+            Your workouts are saved only on this iPhone. Always open MRNY from its home-screen icon, and don't delete that
+            icon: it deletes your workouts too. Export a backup in Settings now and then.
+          </p>
+          <Button variant="primary" onClick={vm.dismissDataWarning}>
+            Got it
+          </Button>
+        </Sheet>
+      )}
+    </Screen>
   );
 }

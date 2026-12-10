@@ -1,0 +1,10 @@
+.launch {
+  min-height: 100dvh;
+  padding: var(--sp-32);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-24);
+  text-align: center;
+}

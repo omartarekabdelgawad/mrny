@@ -1,0 +1,254 @@
+.badge {
+  width: var(--badge);
+  height: var(--badge);
+  color: var(--accent);
+}
+
+.large {
+  width: var(--badge-lg);
+  height: var(--badge-lg);
+  filter: var(--badge-glow);
+}
+
+.locked {
+  color: var(--text-off);
+}
+
+.outline,
+.inner {
+  stroke-linejoin: round;
+}
+
+.outline {
+  stroke-width: 2.5;
+}
+
+.inner {
+  fill: none;
+  stroke-width: 1.5;
+}
+
+.earned .outline {
+  fill: var(--accent-tint);
+  stroke: var(--accent);
+}
+
+.earned .inner {
+  stroke: var(--accent-tint-2);
+}
+
+.locked .outline {
+  fill: var(--locked-fill);
+  stroke: var(--locked-line);
+}
+
+.locked .inner {
+  stroke: var(--locked-inner);
+}
+
+.value {
+  fill: var(--text);
+  font-family: var(--font-display);
+  font-size: var(--fs-11);
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+.locked .value {
+  fill: var(--text-3);
+}
+
+.count {
+  color: var(--text-2);
+  font-size: var(--fs-13);
+}
+
+.streak {
+  padding: var(--sp-12) var(--sp-16);
+  border-radius: var(--radius-card-sm);
+  background: var(--surface);
+}
+
+.streakLabel {
+  color: var(--text-2);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.streakValue {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-6);
+  font-family: var(--font-display);
+  font-size: var(--fs-30);
+  font-weight: 700;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.flame {
+  color: var(--accent);
+}
+
+.flame path {
+  fill: var(--accent-tint-2);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-16) var(--sp-8);
+}
+
+.award {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+  text-align: center;
+}
+
+.awardName {
+  font-size: var(--fs-13);
+  font-weight: 600;
+}
+
+.awardName[data-earned='false'] {
+  color: var(--text-dim);
+}
+
+.date {
+  color: var(--accent);
+  font-size: var(--fs-11);
+}
+
+.progress {
+  color: var(--text-2);
+  font-size: var(--fs-11);
+}
+
+.track,
+.fill {
+  display: block;
+  width: var(--badge-bar);
+  height: var(--bar-thin);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+}
+
+.fill {
+  background: var(--accent);
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-12);
+  text-align: center;
+  line-height: 1.45;
+}
+
+.unlocked {
+  position: relative;
+  flex: 1;
+  padding: calc(var(--ring) - var(--sp-32)) var(--sp-8) 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.pop {
+  animation: pop 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.kicker {
+  margin-top: var(--sp-24);
+  color: var(--accent);
+  font-size: var(--fs-13);
+  font-weight: 700;
+  letter-spacing: var(--track-wide);
+  text-transform: uppercase;
+}
+
+.title {
+  margin-top: var(--sp-8);
+  font-family: var(--font-display);
+  font-size: var(--fs-52);
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.message {
+  max-width: var(--text-width);
+  margin-top: var(--sp-12);
+  color: var(--text-soft);
+  font-size: var(--fs-16);
+  line-height: 1.45;
+}
+
+.earnedOn {
+  margin-top: var(--sp-10);
+  color: var(--text-2);
+  font-size: var(--fs-13);
+}
+
+.position {
+  color: var(--text-2);
+  font-size: var(--fs-13);
+  text-align: center;
+}
+
+.confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.piece {
+  position: absolute;
+  top: 34%;
+  left: 50%;
+  width: var(--sp-6);
+  height: var(--sp-12);
+  border-radius: var(--sp-2);
+  background: var(--accent);
+  transform: translate(var(--x), var(--y)) rotate(var(--turn));
+  animation: burst 0.9s cubic-bezier(0.1, 0.8, 0.3, 1) both;
+}
+
+.piece:nth-child(3n) {
+  background: var(--white);
+}
+
+.piece:nth-child(even) {
+  width: var(--sp-4);
+  height: var(--sp-8);
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+@keyframes burst {
+  from {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pop,
+  .piece {
+    animation: none;
+  }
+}
