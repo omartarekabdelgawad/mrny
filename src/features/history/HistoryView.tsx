@@ -3,6 +3,7 @@ import { EmptyState, PRBadge } from '../../components/Card';
 import { LineIcon } from '../../components/LineIcon';
 import { Screen, ScreenTitle, SectionTitle } from '../../components/Screen';
 import styles from './History.module.css';
+import { LogPastSheet } from './LogPastSheet';
 import { useHistoryViewModel } from './useHistoryViewModel';
 
 export function HistoryView() {
@@ -11,7 +12,17 @@ export function HistoryView() {
 
   return (
     <Screen>
-      <ScreenTitle>History</ScreenTitle>
+      <ScreenTitle action={<IconButton icon="plus" variant="accent" label="Log past workout" onClick={vm.startLog} />}>History</ScreenTitle>
+
+      {vm.drafts.map((draft) => (
+        <button key={draft.id} type="button" className={styles.draft} onClick={draft.open}>
+          <span className={styles.sessionText}>
+            <span className={styles.draftLabel}>Not saved yet</span>
+            <span className={styles.draftText}>{draft.text}</span>
+          </span>
+          <LineIcon name="right" size={18} strokeWidth={2.4} className={styles.chevron} />
+        </button>
+      ))}
 
       <section className={styles.calendar} aria-label={`${vm.month} calendar`}>
         <header className={styles.month}>
@@ -82,6 +93,8 @@ export function HistoryView() {
           <LineIcon name="right" size={18} strokeWidth={2.4} className={styles.chevron} />
         </button>
       ))}
+
+      {vm.logDay && <LogPastSheet key={vm.logDay} day={vm.logDay} onClose={vm.closeLog} />}
     </Screen>
   );
 }

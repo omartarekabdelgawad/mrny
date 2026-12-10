@@ -127,6 +127,10 @@ export function HomeView() {
         </article>
       ))}
 
+      <Button icon="plus" variant="tint" onClick={vm.logPast}>
+        Log a past workout
+      </Button>
+
       {vm.showDataWarning && (
         <Sheet title="Your data lives here" onClose={vm.dismissDataWarning}>
           <p className={styles.warning}>

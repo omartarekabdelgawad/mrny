@@ -52,10 +52,16 @@ export function ExerciseCard({ card, vm }: { card: ExerciseCardData; vm: Session
         <SetLine key={set.id} set={set} card={card} vm={vm} />
       ))}
 
-      <button type="button" className={styles.add} onClick={() => vm.addSet(card.entryId)}>
-        <LineIcon name="plus" size={18} strokeWidth={2.4} />
-        Add set
-      </button>
+      <div className={styles.actions}>
+        <button type="button" className={styles.action} onClick={() => vm.removeLastSet(card)} disabled={card.sets.length === 0}>
+          <LineIcon name="minus" size={18} strokeWidth={2.4} />
+          Remove set
+        </button>
+        <button type="button" className={styles.action} onClick={() => vm.addSet(card.entryId)}>
+          <LineIcon name="plus" size={18} strokeWidth={2.4} />
+          Add set
+        </button>
+      </div>
     </article>
   );
 }

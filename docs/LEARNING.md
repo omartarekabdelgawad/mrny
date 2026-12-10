@@ -248,6 +248,26 @@ A session *copies* the exercise list of its workout day. Changing the day later 
 
 ---
 
+## Update 1.1.0: log a forgotten workout
+
+**Built:** adding a past workout, a Remove set button, and 4 sets for new exercises.
+
+| Layer | File | Job |
+|---|---|---|
+| Model | `SessionRepository.logPast()` | Creates the workout with last time's sets already ticked |
+| ViewModel | `useLogPastViewModel.ts` | Date, list of days, create |
+| ViewModel | `useSessionEditViewModel.ts` | Now also finishes a draft |
+| View | `LogPastSheet.tsx` | Draws the sheet |
+
+**Concepts**
+
+- **State machine:** a session is `active` (training now), `draft` (a past workout you are filling in) or `finished`. Stats, streak and awards read only `finished`, so a half-filled draft counts nowhere.
+- **No migration needed:** `status` was already indexed and only got a new possible value. A new table or index would need `version(2)`.
+- **State in the address:** `/history?log=2026-12-09` opens the sheet for that day. Home can link to it without knowing how History works.
+- **Reuse:** the draft uses the same edit screen as an old workout. Only the title, hint and Cancel differ.
+
+---
+
 ## Phase 7: portfolio
 
 **Built:** the README, this document and version 1.0.0.

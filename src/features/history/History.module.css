@@ -240,3 +240,53 @@
   grid-template-columns: minmax(0, 1fr) var(--ring);
   gap: var(--sp-10);
 }
+
+.draft {
+  min-height: var(--row);
+  padding: var(--sp-12) var(--sp-16);
+  border-radius: var(--radius-card-sm);
+  background: var(--accent-tint);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-12);
+}
+
+.draftLabel {
+  color: var(--accent);
+  font-size: var(--fs-12);
+  font-weight: 600;
+}
+
+.draftText {
+  font-weight: 600;
+}
+
+.hint {
+  padding: 0 var(--sp-4);
+  color: var(--text-2);
+  font-size: var(--fs-14);
+  line-height: 1.45;
+}
+
+.choices {
+  flex: none;
+  border-radius: var(--radius-card-sm);
+  background: var(--surface-2);
+}
+
+.choice {
+  width: 100%;
+  min-height: var(--row);
+  padding: var(--sp-10) var(--sp-16);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-12);
+}
+
+.choice + .choice {
+  border-top: var(--hairline) solid var(--surface);
+}
+
+.choice:disabled {
+  opacity: 0.4;
+}

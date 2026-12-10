@@ -166,9 +166,15 @@
   color: var(--on-accent);
 }
 
-.add {
-  min-height: var(--tap);
+.actions {
   margin-top: var(--sp-4);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-8);
+}
+
+.action {
+  min-height: var(--tap);
   border-radius: var(--sp-12);
   background: var(--surface-2);
   display: flex;
@@ -182,4 +188,8 @@
   from {
     opacity: 0;
   }
+}
+
+.action:disabled {
+  color: var(--text-off);
 }

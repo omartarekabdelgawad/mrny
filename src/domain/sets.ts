@@ -1,13 +1,13 @@
 import type { SetEntry } from '../models/types';
 
-export const EMPTY_SET_COUNT = 3;
+export const EMPTY_SET_COUNT = 4;
 
 export interface SetValues {
   weightKg: number | null;
   reps: number | null;
 }
 
-/** Same sets as last time, or 3 empty ones for an exercise without history. */
+/** Same sets as last time, or 4 empty ones for an exercise without history. */
 export function prefillSets(previous: SetEntry[]): SetValues[] {
   if (previous.length === 0) {
     return Array.from({ length: EMPTY_SET_COUNT }, () => ({ weightKg: null, reps: null }));

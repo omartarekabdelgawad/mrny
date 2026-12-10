@@ -43,9 +43,9 @@ describe('first launch', () => {
 });
 
 describe('logging a workout', () => {
-  it('starts with 3 empty sets, then pre-fills from last time', async () => {
+  it('starts with 4 empty sets, then pre-fills from last time', async () => {
     const first = await repos.sessions.start({ name: 'A', exerciseIds: [PEC] });
-    expect((await repos.sessions.getDetail(first))?.exercises[0]?.sets).toHaveLength(3);
+    expect((await repos.sessions.getDetail(first))?.exercises[0]?.sets).toHaveLength(4);
     await repos.sessions.remove(first);
 
     await logBench(3, [60, 10], [75, 8]);
@@ -55,6 +55,27 @@ describe('logging a workout', () => {
       [60, 10, false],
       [75, 8, false],
     ]);
+  });
+
+  it('logs a past workout as a draft that counts only after saving', async () => {
+    await logBench(10, [60, 10], [75, 8]);
+    await logBench(1, [90, 5]);
+    const startedAt = Date.now() - 5 * 86_400_000;
+    const id = await repos.sessions.logPast({ name: 'Forgot', exerciseIds: [BENCH, PEC], startedAt, endedAt: startedAt + 3_600_000 });
+
+    // Filled in from the workout before that date, and ticked. No history: empty and not ticked.
+    const detail = await repos.sessions.getDetail(id);
+    expect(detail?.exercises[0]?.sets.map((set) => [set.weightKg, set.completed])).toEqual([[60, true], [75, true]]);
+    expect(detail?.exercises[1]?.sets.some((set) => set.completed)).toBe(false);
+    expect(await repos.sessions.getHistory()).toHaveLength(2);
+    expect(await repos.sessions.getDrafts()).toHaveLength(1);
+    expect(await repos.sessions.getActive()).toBeNull();
+
+    await repos.sessions.finish(id, startedAt + 3_600_000);
+    const history = await repos.sessions.getHistory();
+    expect(history.map((item) => item.session.name)).toEqual(['Chest', 'Forgot', 'Chest']);
+    expect(history[1]?.exercises).toHaveLength(1);
+    expect(await repos.sessions.getDrafts()).toEqual([]);
   });
 
   it('never starts a second workout', async () => {

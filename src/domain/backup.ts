@@ -73,7 +73,7 @@ const session: Shape<WorkoutSession> = {
   name: text,
   startedAt: amount,
   endedAt: optional(amount),
-  status: oneOf(['active', 'finished']),
+  status: oneOf(['active', 'draft', 'finished']),
   rest: optional(shaped({ endsAt: amount, totalSeconds: amount })),
 };
 const sessionExercise: Shape<SessionExercise> = { id, sessionId: id, exerciseId: id, order: amount, note: optional(text) };

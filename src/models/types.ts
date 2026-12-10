@@ -63,7 +63,8 @@ export interface WorkoutSession {
   name: string;
   startedAt: number;
   endedAt?: number;
-  status: 'active' | 'finished';
+  /** A draft is a past workout that is still being filled in. It doesn't count anywhere yet. */
+  status: 'active' | 'draft' | 'finished';
   /** Stored, not counted, so it survives iOS pausing or closing the app. */
   rest?: RestTimer;
 }
@@ -80,7 +81,7 @@ export interface SetEntry {
   id: string;
   sessionExerciseId: string;
   order: number;
-  /** null = not typed in yet (a new exercise starts with 3 empty sets). */
+  /** null = not typed in yet (a new exercise starts with 4 empty sets). */
   weightKg: number | null;
   reps: number | null;
   completed: boolean;

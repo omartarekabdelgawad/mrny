@@ -142,3 +142,8 @@
     opacity: 0;
   }
 }
+
+/* A sheet has the same colour as a field, so fields get the lighter one here. */
+.sheet label input {
+  background: var(--surface-2);
+}

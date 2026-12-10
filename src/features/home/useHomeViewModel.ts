@@ -85,6 +85,7 @@ export function useHomeViewModel() {
       const template = templates.find((item) => item.id === id);
       if (template) void start(template.name, template.id, template.exerciseIds);
     },
+    logPast: () => void navigate(`/history?log=${dayKey(now)}`),
     startEmpty: () => void start('Workout'),
   };
 }

@@ -10,8 +10,8 @@ describe('prefillSets', () => {
     ]);
   });
 
-  it('gives 3 empty sets without history', () => {
-    expect(prefillSets([])).toHaveLength(3);
+  it('gives 4 empty sets without history', () => {
+    expect(prefillSets([])).toHaveLength(4);
     expect(prefillSets([])[0]).toEqual({ weightKg: null, reps: null });
   });
 });

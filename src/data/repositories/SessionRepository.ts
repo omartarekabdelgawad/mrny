@@ -1,5 +1,5 @@
 import { groupBy } from '../../domain/groupBy';
-import { findPRs, prefillSets, type SetValues } from '../../domain/sets';
+import { canComplete, findPRs, prefillSets, type SetValues } from '../../domain/sets';
 import type {
   RestTimer,
   SessionDetail,
@@ -18,6 +18,11 @@ export class SessionRepository {
 
   async getActive(): Promise<WorkoutSession | null> {
     return (await this.db.sessions.where('status').equals('active').first()) ?? null;
+  }
+
+  /** Past workouts that were started but not saved yet. */
+  async getDrafts(): Promise<WorkoutSession[]> {
+    return this.db.sessions.where('status').equals('draft').sortBy('startedAt');
   }
 
   async getDetail(id: string): Promise<SessionDetail | null> {
@@ -95,6 +100,30 @@ export class SessionRepository {
       };
       await this.db.sessions.add(session);
       await this.insertExercises(session, input.exerciseIds);
+      return session.id;
+    });
+  }
+
+  /**
+   * Adds a workout that was done without the app. Pre-filled sets are already ticked,
+   * so only the numbers that changed need typing. It stays a draft until `finish`.
+   */
+  async logPast(input: {
+    name: string;
+    templateId?: string;
+    exerciseIds: string[];
+    startedAt: number;
+    endedAt: number;
+  }): Promise<string> {
+    const { exerciseIds, ...info } = input;
+    return this.write(async () => {
+      const session: WorkoutSession = { id: crypto.randomUUID(), ...info, status: 'draft' };
+      await this.db.sessions.add(session);
+      await this.insertExercises(session, exerciseIds);
+      const detail = await this.getDetail(session.id);
+      for (const set of detail?.exercises.flatMap((item) => item.sets) ?? []) {
+        if (canComplete(set)) await this.setCompleted(set.id, true);
+      }
       return session.id;
     });
   }

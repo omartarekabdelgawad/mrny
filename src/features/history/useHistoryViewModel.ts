@@ -1,10 +1,10 @@
 import { addMonths, format, getDaysInMonth, isSameMonth, setDate, startOfMonth } from 'date-fns';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { useRepositories } from '../../app/RepositoriesContext';
 import { useNow } from '../../app/useNow';
-import { formatDuration, formatNumber, plural } from '../../domain/format';
+import { formatDay, formatDuration, formatNumber, plural } from '../../domain/format';
 import { groupBy } from '../../domain/groupBy';
 import { sessionStats } from '../../domain/stats';
 import { dayKey, fromDayKey } from '../../domain/weeks';
@@ -14,6 +14,9 @@ export function useHistoryViewModel() {
   const navigate = useNavigate();
   const now = useNow();
   const history = useLiveQuery(() => repos.sessions.getHistory(), [repos]);
+  const drafts = useLiveQuery(() => repos.sessions.getDrafts(), [repos]);
+  // In the address (?log=2026-12-10), so Home can open the sheet too.
+  const [params, setParams] = useSearchParams();
   const [monthOffset, setMonthOffset] = useState(0);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
 
@@ -38,14 +41,19 @@ export function useHistoryViewModel() {
       const date = setDate(month, index + 1);
       const key = dayKey(date);
       const trained = byDay.has(key);
+      const future = key > dayKey(now);
       return {
         key,
         number: index + 1,
-        label: `${format(date, 'EEEE d MMMM')}${trained ? ', trained' : ''}`,
+        label: `${format(date, 'EEEE d MMMM')}${trained ? ', trained' : future ? '' : ', log a workout'}`,
         trained,
         today: key === dayKey(now),
         selected: key === selectedDay,
-        select: trained ? () => setSelectedDay((day) => (day === key ? null : key)) : undefined,
+        select: trained
+          ? () => setSelectedDay((selected) => (selected === key ? null : key))
+          : future
+            ? undefined
+            : () => setParams({ log: key }, { replace: true }),
       };
     }),
     listTitle: selectedDay ? format(fromDayKey(selectedDay), 'EEEE d MMMM') : 'Sessions',
@@ -64,6 +72,14 @@ export function useHistoryViewModel() {
         };
       })
       .reverse(),
+    drafts: (drafts ?? []).map((draft) => ({
+      id: draft.id,
+      text: `${draft.name} · ${formatDay(draft.startedAt, now)}`,
+      open: () => void navigate(`/history/${draft.id}/edit`),
+    })),
+    logDay: params.get('log'),
+    startLog: () => setParams({ log: selectedDay ?? dayKey(now) }, { replace: true }),
+    closeLog: () => setParams({}, { replace: true }),
     open: (id: string) => void navigate(`/history/${id}`),
   };
 }

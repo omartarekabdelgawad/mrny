@@ -16,7 +16,7 @@ A workout tracker for iPhone that works without internet. Log sets in the gym, s
 - **Fast logging:** every set is pre-filled with last time's weight and reps, so a tap on the tick is often enough
 - **Rest timer** that starts after each set, and personal records that light up as you lift
 - **Nothing gets lost:** every change is saved at once, and a running workout resumes after the app closes
-- **History** with a calendar, plus editing and deleting past workouts
+- **History** with a calendar: edit or delete past workouts, or add one you forgot to log
 - **Progress:** weekly stats, sets per muscle, body weight and a weight chart per exercise
 - **Weekly goal, streak and 31 awards**
 - **Backup** to a JSON file, checked completely before it is restored

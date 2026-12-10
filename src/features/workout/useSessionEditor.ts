@@ -101,6 +101,13 @@ export function useSessionEditor(detail: SessionDetail | null | undefined, onSet
       if (!set.completed) onSetDone?.();
     },
     addSet: (entryId: string) => void sessions.addSet(entryId),
+    /** Removes the last set. A ticked one asks first, because it holds logged numbers. */
+    removeLastSet: ({ entryId, sets }: ExerciseCardData) => {
+      const last = sets.at(-1);
+      if (!last) return;
+      if (last.completed) setDialog({ type: 'set', entryId, setId: last.id });
+      else void sessions.removeSet(last.id);
+    },
     removeSet: (setId: string) => {
       void sessions.removeSet(setId);
       close();
