@@ -1,5 +1,6 @@
 import { TextField } from '../../components/Field';
 import { LineIcon } from '../../components/LineIcon';
+import { Pressable } from '../../components/Pressable';
 import { SectionLabel } from '../../components/Screen';
 import { Sheet } from '../../components/Sheet';
 import styles from './History.module.css';
@@ -16,21 +17,21 @@ export function LogPastSheet({ day, onClose }: { day: string; onClose: () => voi
       <SectionLabel>What did you do?</SectionLabel>
       <div className={styles.choices}>
         {vm.days.map((item) => (
-          <button key={item.id} type="button" className={styles.choice} onClick={item.choose} disabled={!vm.valid}>
+          <Pressable key={item.id} className={styles.choice} onClick={item.choose} disabled={!vm.valid}>
             <span className={styles.sessionText}>
               <span className={styles.sessionName}>{item.name}</span>
               <span className={styles.sessionMeta}>{item.detail}</span>
             </span>
             <LineIcon name="right" size={18} strokeWidth={2.4} className={styles.chevron} />
-          </button>
+          </Pressable>
         ))}
-        <button type="button" className={styles.choice} onClick={vm.chooseEmpty} disabled={!vm.valid}>
+        <Pressable className={styles.choice} onClick={vm.chooseEmpty} disabled={!vm.valid}>
           <span className={styles.sessionText}>
             <span className={styles.sessionName}>Something else</span>
             <span className={styles.sessionMeta}>Start empty and add exercises</span>
           </span>
           <LineIcon name="right" size={18} strokeWidth={2.4} className={styles.chevron} />
-        </button>
+        </Pressable>
       </div>
     </Sheet>
   );

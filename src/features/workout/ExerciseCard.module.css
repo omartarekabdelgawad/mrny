@@ -1,7 +1,7 @@
 .card {
   padding: var(--sp-16);
   border-radius: var(--sp-24);
-  background: var(--surface);
+  background: var(--card);
   display: flex;
   flex-direction: column;
   gap: var(--sp-8);
@@ -28,6 +28,25 @@
   line-height: 1;
   overflow-wrap: anywhere;
   text-transform: uppercase;
+}
+
+/* With several grips the heading is a button */
+button.heading {
+  align-items: flex-start;
+}
+
+.grip {
+  min-height: var(--sp-24);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-6);
+  font-size: var(--fs-14);
+  font-weight: 600;
+}
+
+.chevron {
+  display: grid;
 }
 
 .subtitle {
@@ -93,19 +112,69 @@
 }
 
 .set {
+  position: relative;
   border-radius: var(--radius-tile);
-  transition:
-    background-color var(--time-medium) var(--ease-soft),
-    box-shadow var(--time-medium) var(--ease-soft);
+  color: var(--text-dim);
   animation: set-in var(--time-medium) var(--ease-soft) backwards;
 }
 
 .set[data-done='true'] {
   background: var(--accent-row);
+  color: var(--text);
 }
 
 .set[data-pr='true'] {
   box-shadow: var(--accent-glow);
+}
+
+/* The accent colour runs through the row once, when the set is ticked */
+.flash {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent);
+  transform-origin: left;
+  pointer-events: none;
+}
+
+.badge {
+  justify-self: start;
+}
+
+.steppers {
+  padding: 0 var(--sp-6) var(--sp-8);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-8);
+}
+
+.hint {
+  grid-column: 1 / -1;
+  color: var(--text-tint);
+  font-size: var(--fs-13);
+}
+
+.stepper {
+  border-radius: var(--radius-tile);
+  background: var(--accent-tint-2);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.step {
+  width: var(--control-lg);
+  height: var(--control-lg);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+}
+
+.stepUnit {
+  color: var(--text-tint);
+  font-size: var(--fs-13);
+  font-weight: 600;
+  text-align: center;
 }
 
 /* Wider than its column, so the tap area is 44px. */
@@ -136,6 +205,10 @@
   font-size: var(--fs-22);
   font-weight: 600;
   text-align: center;
+}
+
+.input::placeholder {
+  color: var(--text-off);
 }
 
 .input:focus {

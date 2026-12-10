@@ -35,11 +35,11 @@ export function useSessionDetailViewModel() {
       { label: 'Volume', value: formatNumber(Math.round(stats.volumeKg)), unit: 'kg' },
       { label: 'PRs', value: String(stats.prs) },
     ],
-    exercises: detail.exercises.map(({ entry, exercise, sets }) => ({
+    exercises: detail.exercises.map(({ entry, exercise, grip, sets }) => ({
       id: entry.id,
       name: exercise.name,
       iconId: exercise.iconId,
-      subtitle: describeExercise(exercise),
+      subtitle: describeExercise(exercise, grip),
       note: entry.note,
       sets: sets
         .filter((set) => set.completed)

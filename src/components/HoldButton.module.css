@@ -1,0 +1,29 @@
+.hold {
+  position: relative;
+  width: var(--hold);
+  height: var(--hold);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  overflow: hidden;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  background: var(--white);
+  transform-origin: bottom;
+}
+
+.label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: var(--fs-44);
+  font-weight: 700;
+  letter-spacing: var(--track-title);
+  text-transform: uppercase;
+}

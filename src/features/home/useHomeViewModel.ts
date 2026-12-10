@@ -1,5 +1,6 @@
 import { addDays } from 'date-fns';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useRepositories } from '../../app/RepositoriesContext';
 import { useNow } from '../../app/useNow';
@@ -8,6 +9,7 @@ import { formatClock, formatDay, plural } from '../../domain/format';
 import { sessionsInWeek } from '../../domain/stats';
 import { computeStreak } from '../../domain/streak';
 import { dayKey, weekStart } from '../../domain/weeks';
+import { EMPTY_WORKOUT } from '../workout/useActiveWorkoutViewModel';
 
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const CHIPS = 3;
@@ -32,6 +34,7 @@ export function useHomeViewModel() {
     ]);
     return { templates, exercises, history, settings, active };
   }, [repos]);
+  const [asking, setAsking] = useState<{ name: string; startId: string } | null>(null);
   const now = useNow(data?.active ? 1000 : 60_000);
 
   if (!data) return null;
@@ -62,11 +65,6 @@ export function useHomeViewModel() {
     };
   });
 
-  const start = async (name: string, templateId?: string, exerciseIds: string[] = []) => {
-    await repos.sessions.start({ name, templateId, exerciseIds });
-    void navigate('/workout');
-  };
-
   const installed = isInstalled();
   return {
     ring: {
@@ -83,9 +81,15 @@ export function useHomeViewModel() {
     dismissDataWarning: () => void repos.settings.markWarningSeen(),
     startDay: (id: string) => {
       const template = templates.find((item) => item.id === id);
-      if (template) void start(template.name, template.id, template.exerciseIds);
+      if (template) setAsking({ name: template.name, startId: template.id });
     },
     logPast: () => void navigate(`/history?log=${dayKey(now)}`),
-    startEmpty: () => void start('Workout'),
+    startEmpty: () => setAsking({ name: 'an empty workout', startId: EMPTY_WORKOUT }),
+    /** "Are you sure?" before any workout. The workout itself starts on the next screen. */
+    asking: asking && { title: `Start ${asking.name}?` },
+    cancelStart: () => setAsking(null),
+    confirmStart: () => {
+      if (asking) void navigate(`/workout?start=${asking.startId}`);
+    },
   };
 }

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { useRepositories } from '../../app/RepositoriesContext';
 import { formatClock, formatDay, formatNumber } from '../../domain/format';
+import { hasGripChoice } from '../../domain/grips';
 import { maxWeight } from '../../domain/sets';
 import { sessionStats } from '../../domain/stats';
 import { applyDiff, diffTemplate } from '../../domain/templateDiff';
@@ -32,15 +33,15 @@ export function useSummaryViewModel() {
 
   const prs = detail.exercises
     .filter((item) => item.sets.some((set) => set.isPR))
-    .map(({ entry, exercise, sets }) => {
+    .map(({ entry, exercise, grip, sets }) => {
       const before = history
         .filter((item) => item.session.startedAt < session.startedAt)
         .flatMap((item) => item.exercises)
-        .filter((item) => item.entry.exerciseId === entry.exerciseId)
+        .filter((item) => item.entry.exerciseId === entry.exerciseId && item.entry.gripId === entry.gripId)
         .flatMap((item) => item.sets);
       return {
-        id: exercise.id,
-        name: exercise.name,
+        id: entry.id,
+        name: grip && hasGripChoice(exercise) ? `${exercise.name} · ${grip.name}` : exercise.name,
         iconId: exercise.iconId,
         was: `was ${formatNumber(maxWeight(before))} kg`,
         now: `${formatNumber(maxWeight(sets))} kg`,

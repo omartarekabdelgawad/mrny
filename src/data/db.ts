@@ -1,5 +1,7 @@
 import Dexie, { type Table } from 'dexie';
-import { defaultSettings } from '../domain/settings';
+import { withFirstGrip, withGrips } from '../domain/grips';
+import { defaultSettings, SCHEMA_VERSION } from '../domain/settings';
+import type { Grip } from '../models/grips';
 import type {
   BodyWeightEntry,
   EarnedAward,
@@ -26,6 +28,7 @@ export class MrnyDb extends Dexie {
   bodyWeight!: Table<BodyWeightEntry, string>;
   earnedAwards!: Table<EarnedAward, string>;
   settings!: Table<Settings, 'settings'>;
+  grips!: Table<Grip, string>;
 
   constructor(name = 'mrny') {
     super(name);
@@ -39,6 +42,19 @@ export class MrnyDb extends Dexie {
       earnedAwards: 'id, &awardId',
       settings: 'id',
     });
+
+    // Version 2 adds cable grips. Dexie runs this once on a phone that still has version 1.
+    this.version(2)
+      .stores({ grips: 'id' })
+      .upgrade(async (transaction) => {
+        const exercises = transaction.table<Exercise, string>('exercises');
+        const entries = transaction.table<SessionExercise, string>('sessionExercises');
+        const stored = await exercises.toArray();
+        const known = new Set(stored.map((exercise) => exercise.id));
+        await exercises.bulkPut([...stored.map(withGrips), ...SEED_EXERCISES.filter((seed) => !known.has(seed.id))]);
+        await entries.bulkPut((await entries.toArray()).map(withFirstGrip));
+        await transaction.table('settings').toCollection().modify({ schemaVersion: SCHEMA_VERSION });
+      });
 
     // Runs once, when the database is created on the first launch.
     this.on('populate', (transaction) => {

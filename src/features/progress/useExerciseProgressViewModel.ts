@@ -26,6 +26,8 @@ export function useExerciseProgressViewModel() {
     return { exercise, history };
   }, [repos, id]);
 
+  const [chosenGrip, setChosenGrip] = useState<string | null>(null);
+
   const missing = data?.exercise === null;
   useEffect(() => {
     if (missing) void navigate('/exercises', { replace: true });
@@ -34,7 +36,12 @@ export function useExerciseProgressViewModel() {
   if (!data?.exercise) return null;
   const { exercise, history } = data;
   const now = Date.now();
-  const progress = exerciseProgress(history, id, range, now);
+
+  // Only grips with logged sets. The last used one is shown first.
+  const logged = history.flatMap((item) => item.exercises).filter((item) => item.entry.exerciseId === id);
+  const grips = [...new Map(logged.map((item) => [item.entry.gripId, item.grip])).values()].filter((item) => item !== undefined);
+  const grip = grips.find((item) => item.id === chosenGrip) ?? logged.at(-1)?.grip;
+  const progress = exerciseProgress(history, { exerciseId: id, gripId: grip?.id }, range, now);
   const points = progress.points.map((point) => ({ at: point.date, value: point.maxKg }));
   const first = points[0];
   const last = points.at(-1);
@@ -44,6 +51,8 @@ export function useExerciseProgressViewModel() {
     name: exercise.name,
     iconId: exercise.iconId,
     subtitle: describeExercise(exercise),
+    grips: grips.length > 1 && grip ? { names: grips.map((item) => item.name), selected: grip.name } : null,
+    chooseGrip: (name: string) => setChosenGrip(grips.find((item) => item.name === name)?.id ?? null),
     setupNote: exercise.setupNote,
     goBack,
     edit: () => void navigate(`/exercises/${id}/edit`),

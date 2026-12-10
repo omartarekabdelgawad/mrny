@@ -288,6 +288,43 @@ A session *copies* the exercise list of its workout day. Changing the day later 
 
 ---
 
+## Update 1.3.0: native feel, grips and hold to start
+
+**Built:** spring motion, rolling numbers, cable grips with their own history, − / + buttons, a "hold to start" screen, and the three strands behind the app.
+
+| File | Job |
+|---|---|
+| `src/models/grips.ts` | The master list of attachments, and which grips each exercise has |
+| `src/domain/grips.ts` | Rules: which grip is selected first, and how old data gets a grip |
+| `src/data/db.ts` | Version 2 of the database, with the upgrade |
+| `src/data/repositories/GripRepository.ts` | Saves my own grips |
+| `src/features/grips/` | The dropdown and the "Add a grip" sheet |
+| `src/features/workout/useSessionEditor.ts` | Optimistic saving, the current set, the grip options |
+| `src/features/workout/StartGate.tsx` + `src/components/HoldButton.tsx` | The dimmed screen with the Start button |
+| `src/components/Pressable.tsx` | One button for the whole app, so every tap springs the same way |
+| `src/app/usePageTransition.ts` | Page changes with the View Transitions API |
+| `src/components/Background.tsx` | The three strands |
+
+**Concepts**
+
+- **Database migration:** a phone with version 1 gets upgraded once. New exercises are added and old cable logs get the first grip of their exercise, because nobody knows which one was used. `grips.test.ts` builds a real version 1 database and checks that nothing is lost. Old backup files go through the same two functions.
+- **History per exercise + grip:** a PR used to compare all sets with the same `exerciseId`. Now `gripId` must be the same too. `findPRs` itself didn't change: it only gets a smaller list.
+- **Optimistic UI:** `useSessionEditor` keeps the last changes in `changed` and lays them over what the database says. So the screen reacts at once. If saving fails, the change is taken out again and a message appears.
+- **Prepare, then begin:** `prepare()` builds a workout in memory, `begin()` saves it. That's why nothing is stored when I leave the dimmed screen without starting.
+- **Only `transform` and `opacity` move:** the graphics chip can do those alone. Changing `width` or `height` makes the browser lay out the whole page again in every frame. The progress bars are therefore full width and *pushed* out of their track. Exceptions: the goal ring and the bar of the N in the opening animation, which are drawn SVG lines.
+- **`layout="position"`:** when the − / + panel opens, the rows below are already in their new place. Motion moves them back with `transform` and lets them glide forward (this trick is called FLIP).
+- **A picture of the old page:** View Transitions need the old page to still be there when the browser takes its picture. So `usePageTransition` returns the page to *show*, one frame behind the address.
+- **Text in an input can't roll:** while nobody types, `NumberInput` makes its text see-through and draws a `NumberFlow` number on top.
+- **Reduce Motion:** `MotionConfig reducedMotion="user"` switches off movement in Motion, NumberFlow does it by itself, a CSS rule covers the rest, and page transitions are skipped. Holding Start still takes 1 second, but the fill fades in instead of rising.
+
+**Questions I might get**
+
+- *Why not calculate the PRs while drawing the screen?* They are needed in history, awards and the summary. Saving `isPR` with the set means the rule runs in one place, after each change.
+- *Why does a new grip get its own card after I ticked a set?* The ticked set was done with the old grip. Moving it along would put it in the wrong history. In a past workout I do the opposite: there, changing the grip is a correction.
+- *Why is the built-in grip list in code, not in the database?* It is the same for everyone and can grow with an update. Only my own grips are data.
+
+---
+
 ## Phase 7: portfolio
 
 **Built:** the README, this document and version 1.0.0.

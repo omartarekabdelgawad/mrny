@@ -5,7 +5,8 @@ export interface TemplateDiff {
 
 /** Compares the exercises I did with the ones planned. Order changes don't count. */
 export function diffTemplate(planned: string[], done: string[]): TemplateDiff | null {
-  const added = done.filter((id) => !planned.includes(id));
+  // The same exercise can be in a workout twice, with two grips.
+  const added = [...new Set(done)].filter((id) => !planned.includes(id));
   const skipped = planned.filter((id) => !done.includes(id));
   return added.length || skipped.length ? { added, skipped } : null;
 }

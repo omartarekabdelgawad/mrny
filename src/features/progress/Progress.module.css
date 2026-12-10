@@ -1,7 +1,7 @@
 .week {
   padding: var(--sp-2);
   border-radius: var(--radius-card);
-  background: var(--surface);
+  background: var(--card);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -61,11 +61,13 @@
   height: var(--bar);
   border-radius: var(--radius-pill);
   background: var(--surface-2);
+  overflow: hidden;
 }
 
+/* Full width, but pushed to the left out of the track. Moving is smoother than resizing. */
 .fill {
   background: var(--accent);
-  transition: width var(--time-medium) var(--ease-settle);
+  transition: transform var(--time-medium) var(--ease-settle);
 }
 
 .count {

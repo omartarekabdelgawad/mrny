@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
 import { LineIcon } from '../../components/LineIcon';
+import { Pressable } from '../../components/Pressable';
 import styles from './ActiveWorkout.module.css';
 
 interface RestCardProps {
@@ -9,18 +11,22 @@ interface RestCardProps {
   onStop: () => void;
 }
 
-/** Opens and closes smoothly. While closing it keeps showing the last content. */
+/** Springs in and fades out. The exercises below glide along, see `layoutKey`. */
 export function RestCard(props: RestCardProps) {
-  const open = props.rest.phase !== 'off';
-  const [shown, setShown] = useState(props.rest);
-  if (open && shown !== props.rest) setShown(props.rest);
-
   return (
-    <div className={styles.restSlot} data-open={open} inert={!open}>
-      <div className={styles.restSlotInner}>
-        <RestContent {...props} rest={open ? props.rest : shown} />
-      </div>
-    </div>
+    <AnimatePresence initial={false} mode="popLayout">
+      {props.rest.phase !== 'off' && (
+        <m.div
+          key="rest"
+          initial={{ opacity: 0, y: -16, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -16 }}
+          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+        >
+          <RestContent {...props} />
+        </m.div>
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -32,9 +38,9 @@ function RestContent({ rest, onLess, onMore, onStop }: RestCardProps) {
       <section className={styles.over} role="alert">
         <LineIcon name="timer" size={26} />
         <span className={styles.overText}>Rest over. Go!</span>
-        <button type="button" className={styles.overButton} onClick={onStop}>
+        <Pressable className={styles.overButton} onClick={onStop}>
           OK
-        </button>
+        </Pressable>
       </section>
     );
   }
@@ -47,18 +53,18 @@ function RestContent({ rest, onLess, onMore, onStop }: RestCardProps) {
           <span className={styles.label}>Rest</span>
           <span className={styles.restClock}>{rest.text}</span>
         </div>
-        <button type="button" className={styles.restButton} onClick={onLess} aria-label="Remove 15 seconds">
+        <Pressable className={styles.restButton} onClick={onLess} aria-label="Remove 15 seconds">
           −15
-        </button>
-        <button type="button" className={styles.restButton} onClick={onMore} aria-label="Add 15 seconds">
+        </Pressable>
+        <Pressable className={styles.restButton} onClick={onMore} aria-label="Add 15 seconds">
           +15
-        </button>
-        <button type="button" className={`${styles.restButton} ${styles.skip}`} onClick={onStop}>
+        </Pressable>
+        <Pressable className={`${styles.restButton} ${styles.skip}`} onClick={onStop}>
           Skip
-        </button>
+        </Pressable>
       </div>
       <div className={styles.track}>
-        <div className={styles.fill} style={{ width: `${rest.progress * 100}%` }} />
+        <div className={styles.fill} style={{ transform: `translateX(${(rest.progress - 1) * 100}%)` }} />
       </div>
     </section>
   );

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { LineIcon } from './LineIcon';
+import { Pressable } from './Pressable';
 import styles from './Screen.module.css';
 
 /** Page frame: safe areas, side padding and room for the floating tab bar. */
@@ -19,9 +20,9 @@ export function ScreenTitle({ children, small = false, action }: { children: Rea
 export function TopBar({ onBack, children }: { onBack: () => void; children?: ReactNode }) {
   return (
     <div className={styles.topBar}>
-      <button type="button" className={styles.back} onClick={onBack} aria-label="Back">
+      <Pressable className={styles.back} onClick={onBack} aria-label="Back">
         <LineIcon name="left" size={22} strokeWidth={2.2} />
-      </button>
+      </Pressable>
       {children}
     </div>
   );
@@ -32,16 +33,16 @@ export function FormBar(props: { title: string; onCancel?: () => void; onSave: (
   return (
     <header className={styles.formBar}>
       {props.onCancel ? (
-        <button type="button" className={styles.cancel} onClick={props.onCancel}>
+        <Pressable className={styles.cancel} onClick={props.onCancel}>
           Cancel
-        </button>
+        </Pressable>
       ) : (
         <span />
       )}
       <h1 className={styles.formTitle}>{props.title}</h1>
-      <button type="button" className={styles.save} onClick={props.onSave} disabled={!props.canSave}>
+      <Pressable className={styles.save} onClick={props.onSave} disabled={!props.canSave}>
         {props.saveLabel ?? 'Save'}
-      </button>
+      </Pressable>
     </header>
   );
 }

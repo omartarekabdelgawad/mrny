@@ -3,6 +3,7 @@ import { EmptyState, ListCard } from '../../components/Card';
 import { ExerciseRow } from '../../components/Exercise';
 import { TextField } from '../../components/Field';
 import { LineIcon } from '../../components/LineIcon';
+import { Pressable } from '../../components/Pressable';
 import { FormBar, Screen, SectionLabel } from '../../components/Screen';
 import { ConfirmSheet } from '../../components/Sheet';
 import { ExercisePicker } from '../exercises/ExercisePicker';
@@ -33,27 +34,25 @@ export function DayEditorView() {
               subtitle={exercise.subtitle}
               trailing={
                 <span className={styles.controls}>
-                  <button
-                    type="button"
+                  <Pressable
                     className={styles.control}
                     onClick={exercise.moveUp}
                     disabled={!exercise.moveUp}
                     aria-label={`Move ${exercise.name} up`}
                   >
                     <LineIcon name="up" />
-                  </button>
-                  <button
-                    type="button"
+                  </Pressable>
+                  <Pressable
                     className={styles.control}
                     onClick={exercise.moveDown}
                     disabled={!exercise.moveDown}
                     aria-label={`Move ${exercise.name} down`}
                   >
                     <LineIcon name="down" />
-                  </button>
-                  <button type="button" className={styles.control} onClick={exercise.remove} aria-label={`Remove ${exercise.name}`}>
+                  </Pressable>
+                  <Pressable className={styles.control} onClick={exercise.remove} aria-label={`Remove ${exercise.name}`}>
                     <LineIcon name="close" size={18} />
-                  </button>
+                  </Pressable>
                 </span>
               }
             />

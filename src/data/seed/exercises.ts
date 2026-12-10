@@ -1,3 +1,4 @@
+import { EXERCISE_GRIPS } from '../../models/grips';
 import type { MachineIconId } from '../../models/machineIcons';
 import type { Equipment, Exercise, MuscleGroup } from '../../models/types';
 
@@ -51,8 +52,11 @@ const ROWS: SeedRow[] = [
   ['Cable Lateral Raise', 'Shoulders', 'Cable', 'cable-station', ['cable side raise']],
   ['Front Raise', 'Shoulders', 'Dumbbell', 'dumbbell'],
   ['Rear Delt Fly', 'Shoulders', 'Machine', 'pec-deck', ['reverse pec deck', 'reverse fly']],
+  ['Cable Rear Delt Fly', 'Shoulders', 'Cable', 'cable-station', ['cable reverse fly']],
   ['Face Pull', 'Shoulders', 'Cable', 'cable-station', ['rope face pull']],
   ['Upright Row', 'Shoulders', 'Barbell', 'ez-bar'],
+  ['Cable Upright Row', 'Shoulders', 'Cable', 'cable-station'],
+  ['Cable Shrug', 'Shoulders', 'Cable', 'cable-station', ['traps', 'shrugs']],
   ['Landmine Press', 'Shoulders', 'Barbell', 'landmine'],
   ['Dumbbell Shrug', 'Shoulders', 'Dumbbell', 'dumbbell', ['traps', 'shrugs']],
 
@@ -89,6 +93,7 @@ const ROWS: SeedRow[] = [
 
   // Hamstrings, glutes, calves
   ['Romanian Deadlift', 'Hamstrings', 'Barbell', 'barbell', ['rdl', 'stiff leg deadlift']],
+  ['Cable RDL', 'Hamstrings', 'Cable', 'cable-station', ['cable romanian deadlift']],
   ['Lying Leg Curl', 'Hamstrings', 'Machine', 'leg-curl', ['hamstring curl']],
   ['Seated Leg Curl', 'Hamstrings', 'Machine', 'seated-leg-curl', ['hamstring curl']],
   ['Glute-Ham Raise', 'Hamstrings', 'Bodyweight', 'glute-ham-developer', ['ghd raise', 'nordic curl']],
@@ -96,6 +101,10 @@ const ROWS: SeedRow[] = [
   ['Glute Kickback', 'Glutes', 'Machine', 'glute-kickback', ['donkey kick']],
   ['Hip Abduction', 'Glutes', 'Machine', 'hip-abduction', ['abductor', 'outer thigh']],
   ['Hip Adduction', 'Glutes', 'Machine', 'hip-abduction', ['adductor', 'inner thigh']],
+  ['Cable Kickback', 'Glutes', 'Cable', 'cable-station', ['glute kickback']],
+  ['Cable Pull-Through', 'Glutes', 'Cable', 'cable-station', ['pull through']],
+  ['Cable Hip Abduction', 'Glutes', 'Cable', 'cable-station', ['outer thigh']],
+  ['Cable Hip Adduction', 'Glutes', 'Cable', 'cable-station', ['inner thigh']],
   ['Kettlebell Swing', 'Glutes', 'Kettlebell', 'kettlebell', ['kb swing']],
   ['Standing Calf Raise', 'Calves', 'Machine', 'calf-raise'],
   ['Seated Calf Raise', 'Calves', 'Plate-loaded', 'seated-calf-raise'],
@@ -103,6 +112,8 @@ const ROWS: SeedRow[] = [
   // Core
   ['Ab Crunch Machine', 'Core', 'Machine', 'ab-crunch', ['abs', 'machine crunch']],
   ['Cable Crunch', 'Core', 'Cable', 'cable-station', ['kneeling crunch', 'abs']],
+  ['Woodchopper', 'Core', 'Cable', 'cable-station', ['cable wood chop']],
+  ['Pallof Press', 'Core', 'Cable', 'cable-station', ['anti rotation press']],
   ['Decline Sit-up', 'Core', 'Bodyweight', 'sit-up-bench', ['situp', 'abs']],
   ['Hanging Leg Raise', 'Core', 'Bodyweight', 'pull-up-station', ['knee raise', 'abs']],
   ['Medicine Ball Slam', 'Core', 'Other', 'medicine-ball', ['ball slam']],
@@ -120,13 +131,18 @@ function seedId(name: string): string {
   return `seed-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 }
 
-export const SEED_EXERCISES: Exercise[] = ROWS.map(([name, muscleGroup, equipment, iconId, aliases = []]) => ({
-  id: seedId(name),
-  name,
-  muscleGroup,
-  equipment,
-  iconId,
-  aliases,
-  isCustom: false,
-  archived: false,
-}));
+export const SEED_EXERCISES: Exercise[] = ROWS.map(([name, muscleGroup, equipment, iconId, aliases = []]) => {
+  const id = seedId(name);
+  const grips = EXERCISE_GRIPS[id];
+  return {
+    id,
+    name,
+    muscleGroup,
+    equipment,
+    iconId,
+    aliases,
+    ...(grips && { gripIds: [...grips] }),
+    isCustom: false,
+    archived: false,
+  };
+});

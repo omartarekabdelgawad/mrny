@@ -4,6 +4,7 @@ import { EmptyState } from '../../components/Card';
 import { TextField } from '../../components/Field';
 import { ConfirmSheet, MenuSheet, Sheet, type MenuItem } from '../../components/Sheet';
 import { ExercisePicker } from '../exercises/ExercisePicker';
+import { AddGripSheet } from '../grips/AddGripSheet';
 import { ExerciseCard } from './ExerciseCard';
 import type { SessionEditorModel } from './useSessionEditor';
 
@@ -33,6 +34,16 @@ function EditorDialogs({ vm, extraMenuItems }: { vm: SessionEditorModel; extraMe
   if (dialog.type === 'add') {
     return <ExercisePicker mode="many" exclude={vm.exerciseIds} onPick={vm.addExercises} onClose={close} />;
   }
+  if (dialog.type === 'notSaved') {
+    return (
+      <Sheet title="Not saved" onClose={close}>
+        <p>Your iPhone couldn't save that change, so it was undone. Check that there is free storage, then try again.</p>
+        <Button variant="primary" onClick={close}>
+          OK
+        </Button>
+      </Sheet>
+    );
+  }
   if (!card) return null;
   const { entryId } = dialog;
 
@@ -45,11 +56,18 @@ function EditorDialogs({ vm, extraMenuItems }: { vm: SessionEditorModel; extraMe
           onClose={close}
           items={[
             { label: card.note ? 'Edit note' : 'Add note', icon: 'pen', onSelect: () => vm.open({ type: 'note', entryId }) },
+            ...(card.canAddGrip
+              ? [{ label: 'Add a grip', icon: 'plus' as const, onSelect: () => vm.open({ type: 'addGrip', entryId }) }]
+              : []),
             { label: 'Swap exercise', icon: 'swap', onSelect: () => vm.open({ type: 'swap', entryId }) },
             { label: 'Remove exercise', icon: 'close', onSelect: () => vm.removeExercise(entryId) },
             ...extraMenuItems,
           ]}
         />
+      );
+    case 'addGrip':
+      return (
+        <AddGripSheet exerciseId={card.exerciseId} onAdded={(gripId) => vm.gripAdded(entryId, gripId)} onClose={close} />
       );
     case 'note':
       return <NoteSheet name={card.name} note={card.note} onSave={(note) => vm.saveNote(entryId, note)} onClose={close} />;

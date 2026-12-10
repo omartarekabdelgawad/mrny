@@ -1,6 +1,7 @@
 import { Button, IconButton } from '../../components/Button';
 import { Card, StatGrid, StatTile } from '../../components/Card';
 import { NumberField } from '../../components/Field';
+import { Pressable } from '../../components/Pressable';
 import { Screen, ScreenTitle } from '../../components/Screen';
 import { Sheet } from '../../components/Sheet';
 import { TrendChart } from '../../components/TrendChart';
@@ -41,7 +42,7 @@ export function ProgressView() {
             <li key={muscle.name} className={styles.muscle}>
               <span>{muscle.name}</span>
               <span className={styles.track}>
-                <span className={styles.fill} style={{ width: `${muscle.percent}%` }} />
+                <span className={styles.fill} style={{ transform: `translateX(${muscle.percent - 100}%)` }} />
               </span>
               <span className={styles.count}>{muscle.sets}</span>
             </li>
@@ -52,9 +53,9 @@ export function ProgressView() {
       <Card>
         <div className={styles.between}>
           <h2 className={styles.label}>Body weight</h2>
-          <button type="button" className={styles.log} onClick={log.start}>
+          <Pressable className={styles.log} onClick={log.start}>
             + Log
-          </button>
+          </Pressable>
         </div>
         {bodyWeight.latest ? (
           <div className={styles.weight}>

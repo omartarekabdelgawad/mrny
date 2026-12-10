@@ -43,15 +43,15 @@ describe('exerciseProgress', () => {
   ];
 
   it('keeps only this exercise inside the range', () => {
-    const progress = exerciseProgress(history, bench.id, '3M', now);
+    const progress = exerciseProgress(history, { exerciseId: bench.id }, '3M', now);
     expect(progress.points.map((point) => point.maxKg)).toEqual([72.5, 80]);
     expect(progress).toMatchObject({ heaviestKg: 80, changeKg: 7.5 });
     expect(progress.best?.reps).toBe(8);
   });
 
   it('shows everything with All, and copes with no data', () => {
-    expect(exerciseProgress(history, bench.id, 'All', now).points).toHaveLength(3);
-    expect(exerciseProgress([], bench.id, '1M', now)).toMatchObject({ points: [], heaviestKg: 0, changeKg: 0 });
+    expect(exerciseProgress(history, { exerciseId: bench.id }, 'All', now).points).toHaveLength(3);
+    expect(exerciseProgress([], { exerciseId: bench.id }, '1M', now)).toMatchObject({ points: [], heaviestKg: 0, changeKg: 0 });
   });
 });
 

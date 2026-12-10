@@ -1,3 +1,4 @@
+import type { Grip } from './grips';
 import type { MachineIconId } from './machineIcons';
 
 export const MUSCLE_GROUPS = [
@@ -38,6 +39,8 @@ export interface Exercise {
   /** Other names for search, e.g. Pec Deck → "pec fly". */
   aliases: string[];
   setupNote?: string;
+  /** Cable grips to choose from. The first one is the default. */
+  gripIds?: string[];
   isCustom: boolean;
   archived: boolean;
 }
@@ -73,6 +76,8 @@ export interface SessionExercise {
   id: string;
   sessionId: string;
   exerciseId: string;
+  /** History and PRs are kept per exercise + grip. */
+  gripId?: string;
   order: number;
   note?: string;
 }
@@ -124,6 +129,7 @@ export interface EarnedAward {
 export interface SessionExerciseDetail {
   entry: SessionExercise;
   exercise: Exercise;
+  grip?: Grip;
   sets: SetEntry[];
 }
 

@@ -1,9 +1,9 @@
-import { Link } from 'react-router';
 import { Button } from '../../components/Button';
 import { EmptyState } from '../../components/Card';
 import { LineIcon } from '../../components/LineIcon';
+import { Pressable, PressableLink } from '../../components/Pressable';
 import { Screen, ScreenTitle, SectionTitle } from '../../components/Screen';
-import { Sheet } from '../../components/Sheet';
+import { ConfirmSheet, Sheet } from '../../components/Sheet';
 import { GoalRing } from './GoalRing';
 import styles from './HomeView.module.css';
 import { useHomeViewModel } from './useHomeViewModel';
@@ -16,23 +16,23 @@ export function HomeView() {
     <Screen>
       <ScreenTitle
         action={
-          <Link to="/settings" className={styles.settings} aria-label="Settings">
+          <PressableLink to="/settings" className={styles.settings} aria-label="Settings">
             <LineIcon name="sliders" />
-          </Link>
+          </PressableLink>
         }
       >
         Workout
       </ScreenTitle>
 
       {vm.resume && (
-        <Link to="/workout" className={styles.resume}>
+        <PressableLink to="/workout" className={styles.resume}>
           <span className={styles.resumeText}>
             <span className={styles.resumeLabel}>Resume workout</span>
             <span className={styles.resumeName}>{vm.resume.name}</span>
           </span>
           <span className={styles.resumeClock}>{vm.resume.clock}</span>
           <LineIcon name="right" strokeWidth={2.6} />
-        </Link>
+        </PressableLink>
       )}
 
       {vm.showInstallHint && (
@@ -61,14 +61,14 @@ export function HomeView() {
             </ul>
           </div>
         </div>
-        <Link to="/awards" className={styles.streak}>
+        <PressableLink to="/awards" className={styles.streak}>
           <LineIcon name="flame" size={22} className={styles.flame} />
           <span className={styles.streakText}>{vm.streak}</span>
           <span className={styles.awards}>
             Awards
             <LineIcon name="right" size={16} strokeWidth={2.6} />
           </span>
-        </Link>
+        </PressableLink>
       </section>
 
       <SectionTitle
@@ -77,9 +77,9 @@ export function HomeView() {
             <Button variant="text" onClick={vm.startEmpty} disabled={Boolean(vm.resume)}>
               Empty workout
             </Button>
-            <Link to="/days" className={styles.edit}>
+            <PressableLink to="/days" className={styles.edit}>
               Edit
-            </Link>
+            </PressableLink>
           </span>
         }
       >
@@ -89,9 +89,9 @@ export function HomeView() {
       {vm.cards.length === 0 && (
         <EmptyState title="Create your first workout day">
           <p>A workout day is a list of exercises you do together, for example Chest &amp; Triceps.</p>
-          <Link to="/days/new" className={styles.create}>
+          <PressableLink to="/days/new" className={styles.create}>
             New workout day
-          </Link>
+          </PressableLink>
         </EmptyState>
       )}
 
@@ -101,8 +101,7 @@ export function HomeView() {
             <span className={styles.cardIcon}>
               <LineIcon name="dumbbell" size={26} />
             </span>
-            <button
-              type="button"
+            <Pressable
               className={styles.play}
               onClick={() => vm.startDay(card.id)}
               disabled={Boolean(vm.resume)}
@@ -111,7 +110,7 @@ export function HomeView() {
               <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
               </svg>
-            </button>
+            </Pressable>
           </div>
           <div>
             <h3 className={styles.cardName}>{card.name}</h3>
@@ -130,6 +129,17 @@ export function HomeView() {
       <Button icon="plus" variant="tint" onClick={vm.logPast}>
         Log a past workout
       </Button>
+
+      {vm.asking && (
+        <ConfirmSheet
+          key="start"
+          title={vm.asking.title}
+          message="Are you sure? The timer waits until you press Start on the next screen."
+          confirmLabel="Yes"
+          onConfirm={vm.confirmStart}
+          onClose={vm.cancelStart}
+        />
+      )}
 
       {vm.showDataWarning && (
         <Sheet title="Your data lives here" onClose={vm.dismissDataWarning}>

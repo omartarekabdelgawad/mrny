@@ -1,7 +1,9 @@
+import { domMax, LazyMotion, MotionConfig } from 'motion/react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router';
 import styles from './App.module.css';
 import { RepositoriesContext } from './app/RepositoriesContext';
 import { useAppViewModel } from './app/useAppViewModel';
+import { Background } from './components/Background';
 import { ErrorScreen } from './components/ErrorScreen';
 import { Intro } from './components/Intro';
 import { Logo } from './components/Logo';
@@ -27,16 +29,21 @@ export function App({ repositories }: { repositories: Repositories }) {
   return (
     <RepositoriesContext value={repositories}>
       <ErrorScreen>
-        <HashRouter>
-          <Screens />
-        </HashRouter>
+        {/* "user" follows Reduce Motion: then only fades are left. */}
+        <MotionConfig reducedMotion="user">
+          <LazyMotion features={domMax} strict>
+            <HashRouter>
+              <Screens />
+            </HashRouter>
+          </LazyMotion>
+        </MotionConfig>
       </ErrorScreen>
     </RepositoriesContext>
   );
 }
 
 function Screens() {
-  const { phase, tab, showTabs, showIntro, finishIntro } = useAppViewModel();
+  const { phase, location, tab, showTabs, showIntro, finishIntro } = useAppViewModel();
 
   if (phase !== 'ready') {
     return (
@@ -49,7 +56,8 @@ function Screens() {
 
   return (
     <>
-      <Routes>
+      <Background />
+      <Routes location={location}>
         <Route path="/" element={<HomeView />} />
         <Route path="/days" element={<DaysView />} />
         <Route path="/days/new" element={<DayEditorView key="new" />} />

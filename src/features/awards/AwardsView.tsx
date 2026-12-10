@@ -1,5 +1,6 @@
 import { StatGrid } from '../../components/Card';
 import { LineIcon } from '../../components/LineIcon';
+import { Pressable } from '../../components/Pressable';
 import { Screen, ScreenTitle, SectionLabel, TopBar } from '../../components/Screen';
 import { Sheet } from '../../components/Sheet';
 import { AwardBadge } from './AwardBadge';
@@ -47,7 +48,7 @@ export function AwardsView() {
           <SectionLabel>{group.label}</SectionLabel>
           <div className={styles.grid} style={{ marginTop: 'var(--sp-14)' }}>
             {group.badges.map((badge) => (
-              <button key={badge.id} type="button" className={styles.award} onClick={badge.open}>
+              <Pressable key={badge.id} className={styles.award} onClick={badge.open}>
                 <AwardBadge glyph={badge.glyph} value={badge.value} earned={badge.earned} />
                 <span className={styles.awardName} data-earned={badge.earned}>
                   {badge.name}
@@ -57,7 +58,7 @@ export function AwardsView() {
                 ) : (
                   <Progress text={badge.progress} percent={badge.percent} />
                 )}
-              </button>
+              </Pressable>
             ))}
           </div>
         </section>

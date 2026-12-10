@@ -37,11 +37,18 @@
 .text {
   padding: 0 var(--sp-6);
   color: var(--accent);
+  /* A dark edge, so the text stays readable on top of the strands */
+  text-shadow: var(--text-edge);
 }
 
 .button:disabled,
 .round:disabled {
   color: var(--text-off);
+}
+
+.primary:disabled {
+  background: var(--surface-2);
+  color: var(--text-3);
 }
 
 .round {

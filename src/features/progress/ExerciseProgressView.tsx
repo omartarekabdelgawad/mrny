@@ -1,8 +1,9 @@
 import { Button } from '../../components/Button';
 import { Card, EmptyState, ListCard, PRBadge, StatGrid, StatTile } from '../../components/Card';
-import { SegmentedControl } from '../../components/Choice';
+import { Chips, SegmentedControl } from '../../components/Choice';
 import { IconTile } from '../../components/Exercise';
 import { LineIcon } from '../../components/LineIcon';
+import { Pressable } from '../../components/Pressable';
 import { Screen, SectionTitle, TopBar } from '../../components/Screen';
 import { TrendChart } from '../../components/TrendChart';
 import styles from './Progress.module.css';
@@ -27,6 +28,7 @@ export function ExerciseProgressView() {
         </div>
       </header>
 
+      {vm.grips && <Chips label="Grip" options={vm.grips.names} selected={vm.grips.selected} onSelect={vm.chooseGrip} scroll />}
       <SegmentedControl label="Time range" options={vm.ranges} selected={vm.range} onSelect={vm.setRange} />
 
       {vm.isEmpty && (
@@ -71,13 +73,13 @@ export function ExerciseProgressView() {
           <SectionTitle>History</SectionTitle>
           <ListCard>
             {vm.sessions.map((session) => (
-              <button key={session.id} type="button" className={styles.session} onClick={() => vm.openSession(session.id)}>
+              <Pressable key={session.id} className={styles.session} onClick={() => vm.openSession(session.id)}>
                 <span className={styles.sessionTop}>
                   {session.date}
                   {session.hasPR && <PRBadge>PR</PRBadge>}
                 </span>
                 <span className={styles.sessionSets}>{session.sets}</span>
-              </button>
+              </Pressable>
             ))}
           </ListCard>
         </>

@@ -6,6 +6,11 @@
   --bg: #000000;
   --surface: #1c1c1e;
   --surface-2: #2c2c2e;
+  /* Cards are 87% solid, so the strands behind them show through faintly.
+     On black they look exactly like --surface and --accent-tint. */
+  --card: rgba(32, 32, 34, 0.87);
+  --card-tint: rgba(8, 30, 35, 0.87);
+  --header: rgba(0, 0, 0, 0.87);
   --accent: #5ce1f2;
   --accent-hover: #9beff9;
   --on-accent: #00161a;
@@ -30,6 +35,8 @@
   --white: #ffffff;
   --on-white: #000000;
   --backdrop: rgba(0, 0, 0, 0.6);
+  --text-edge: 0 0 3px #000000, 0 0 3px #000000, 0 0 6px #000000;
+  --gate: rgba(0, 0, 0, 0.72);
   --locked-fill: #141416;
   --locked-line: #48484a;
   --locked-inner: #1f1f22;
@@ -98,6 +105,7 @@
   --chip: 36px;
   --row: 56px;
   --play: 60px;
+  --hold: 168px;
   --tile-sm: 44px;
   --tile-md: 48px;
   --tile-lg: 52px;

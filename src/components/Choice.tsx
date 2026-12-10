@@ -1,4 +1,5 @@
 import styles from './Choice.module.css';
+import { Pressable } from './Pressable';
 
 interface ChoiceProps<T extends string> {
   label: string;
@@ -12,15 +13,14 @@ export function Chips<T extends string>({ label, options, selected, onSelect, sc
   return (
     <div role="group" aria-label={label} className={scroll ? styles.scrollChips : styles.chips}>
       {options.map((option) => (
-        <button
+        <Pressable
           key={option}
-          type="button"
           aria-pressed={option === selected}
           className={option === selected ? styles.chipOn : styles.chip}
           onClick={() => onSelect(option)}
         >
           {option}
-        </button>
+        </Pressable>
       ))}
     </div>
   );
@@ -30,15 +30,14 @@ export function SegmentedControl<T extends string>({ label, options, selected, o
   return (
     <div role="group" aria-label={label} className={styles.segments}>
       {options.map((option) => (
-        <button
+        <Pressable
           key={option}
-          type="button"
           aria-pressed={option === selected}
           className={option === selected ? styles.segmentOn : styles.segment}
           onClick={() => onSelect(option)}
         >
           {option}
-        </button>
+        </Pressable>
       ))}
     </div>
   );

@@ -66,7 +66,7 @@
 .streak {
   padding: var(--sp-12) var(--sp-16);
   border-radius: var(--radius-card-sm);
-  background: var(--surface);
+  background: var(--card);
 }
 
 .streakLabel {

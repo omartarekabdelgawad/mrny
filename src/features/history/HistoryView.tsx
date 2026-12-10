@@ -1,6 +1,7 @@
 import { Button, IconButton } from '../../components/Button';
 import { EmptyState, PRBadge } from '../../components/Card';
 import { LineIcon } from '../../components/LineIcon';
+import { Pressable } from '../../components/Pressable';
 import { Screen, ScreenTitle, SectionTitle } from '../../components/Screen';
 import styles from './History.module.css';
 import { LogPastSheet } from './LogPastSheet';
@@ -15,13 +16,13 @@ export function HistoryView() {
       <ScreenTitle action={<IconButton icon="plus" variant="accent" label="Log past workout" onClick={vm.startLog} />}>History</ScreenTitle>
 
       {vm.drafts.map((draft) => (
-        <button key={draft.id} type="button" className={styles.draft} onClick={draft.open}>
+        <Pressable key={draft.id} className={styles.draft} onClick={draft.open}>
           <span className={styles.sessionText}>
             <span className={styles.draftLabel}>Not saved yet</span>
             <span className={styles.draftText}>{draft.text}</span>
           </span>
           <LineIcon name="right" size={18} strokeWidth={2.4} className={styles.chevron} />
-        </button>
+        </Pressable>
       ))}
 
       <section className={styles.calendar} aria-label={`${vm.month} calendar`}>
@@ -40,9 +41,8 @@ export function HistoryView() {
         </div>
         <div className={styles.grid}>
           {vm.days.map((day, index) => (
-            <button
+            <Pressable
               key={day.key}
-              type="button"
               className={styles.day}
               style={index === 0 ? { gridColumnStart: vm.blanks + 1 } : undefined}
               data-trained={day.trained}
@@ -55,7 +55,7 @@ export function HistoryView() {
             >
               <span className={styles.number}>{day.number}</span>
               <span className={styles.dot} />
-            </button>
+            </Pressable>
           ))}
         </div>
       </section>
@@ -78,7 +78,7 @@ export function HistoryView() {
         </EmptyState>
       )}
       {vm.sessions.map((session) => (
-        <button key={session.id} type="button" className={styles.session} onClick={() => vm.open(session.id)}>
+        <Pressable key={session.id} className={styles.session} onClick={() => vm.open(session.id)}>
           <span className={styles.date}>
             <span className={styles.dateWeekday}>{session.weekday}</span>
             <span className={styles.dateDay}>{session.day}</span>
@@ -91,7 +91,7 @@ export function HistoryView() {
             <span className={styles.sessionMeta}>{session.meta}</span>
           </span>
           <LineIcon name="right" size={18} strokeWidth={2.4} className={styles.chevron} />
-        </button>
+        </Pressable>
       ))}
 
       {vm.logDay && <LogPastSheet key={vm.logDay} day={vm.logDay} onClose={vm.closeLog} />}

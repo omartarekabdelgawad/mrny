@@ -10,6 +10,12 @@
   animation: screen-in var(--time-medium) var(--ease-settle) var(--enter-delay) backwards;
 }
 
+/* The View Transitions API already animates the page, see usePageTransition.ts */
+:global(:root[data-page-transitions]) .screen,
+:global(:root[data-page-transitions]) .withTabs {
+  animation: none;
+}
+
 .withTabs {
   padding-bottom: calc(var(--tabbar-bottom) + var(--tabbar-height) + var(--sp-24));
 }
@@ -106,9 +112,11 @@
 
 .sectionTitle {
   font-size: var(--fs-24);
+  text-shadow: var(--text-edge);
 }
 
 .labelRow {
+  text-shadow: var(--text-edge);
   padding: var(--sp-6) var(--sp-4) 0;
   display: flex;
   justify-content: space-between;

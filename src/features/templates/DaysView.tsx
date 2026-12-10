@@ -1,5 +1,6 @@
 import { Button, IconButton } from '../../components/Button';
 import { EmptyState, ListCard } from '../../components/Card';
+import { Pressable } from '../../components/Pressable';
 import { Screen, ScreenTitle, TopBar } from '../../components/Screen';
 import { ConfirmSheet } from '../../components/Sheet';
 import styles from './Days.module.css';
@@ -28,10 +29,10 @@ export function DaysView() {
         <ListCard>
           {vm.days?.map((day) => (
             <div key={day.id} className={styles.day}>
-              <button type="button" className={styles.open} onClick={() => vm.edit(day.id)} aria-label={`Edit ${day.name}`}>
+              <Pressable className={styles.open} onClick={() => vm.edit(day.id)} aria-label={`Edit ${day.name}`}>
                 <span className={styles.name}>{day.name}</span>
                 <span className={styles.meta}>{day.meta}</span>
-              </button>
+              </Pressable>
               <IconButton icon="trash" variant="plain" label={`Delete ${day.name}`} onClick={() => vm.askDelete(day.id)} />
             </div>
           ))}

@@ -1,7 +1,7 @@
 import type { Settings } from '../models/types';
 import { weekKey } from './weeks';
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 export const REST_STEP_SECONDS = 15;
 
 export function defaultSettings(now: number): Settings {

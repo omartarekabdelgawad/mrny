@@ -3,6 +3,7 @@ import { Chips, SegmentedControl } from '../../components/Choice';
 import { IconTile } from '../../components/Exercise';
 import { SearchField, TextField } from '../../components/Field';
 import { MachineIcon } from '../../components/MachineIcon';
+import { Pressable } from '../../components/Pressable';
 import { FormBar, Screen, SectionLabel } from '../../components/Screen';
 import { ConfirmSheet } from '../../components/Sheet';
 import styles from './Exercises.module.css';
@@ -44,16 +45,15 @@ export function ExerciseFormView() {
         <SearchField label="Search icons" placeholder="Search icons" value={vm.iconQuery} onChange={vm.setIconQuery} />
         <div className={styles.icons}>
           {vm.icons.map((icon) => (
-            <button
+            <Pressable
               key={icon.id}
-              type="button"
               className={icon.selected ? styles.iconOn : styles.icon}
               aria-label={icon.label}
               aria-pressed={icon.selected}
               onClick={() => vm.chooseIcon(icon.id)}
             >
               <MachineIcon id={icon.id} size={46} />
-            </button>
+            </Pressable>
           ))}
         </div>
       </div>

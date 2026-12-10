@@ -1,0 +1,75 @@
+.picker {
+  border-radius: var(--radius-tile);
+  background: var(--accent-tint);
+  overflow: hidden;
+  transform-origin: top;
+}
+
+.option {
+  width: 100%;
+  min-height: var(--control-lg);
+  padding: var(--sp-6) var(--sp-12);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-12);
+}
+
+.option[data-selected='true'] {
+  background: var(--accent-tint-2);
+}
+
+.option:disabled {
+  color: var(--text-off);
+}
+
+.optionIcon {
+  flex: none;
+  width: var(--chip);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+}
+
+.optionName {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.optionLast {
+  flex: none;
+  color: var(--text-2);
+  font-size: var(--fs-13);
+}
+
+.optionCheck {
+  flex: none;
+  color: var(--accent);
+}
+
+.icons {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--sp-8);
+}
+
+.icon,
+.iconOn {
+  height: var(--control-lg);
+  border-radius: var(--radius-tile);
+  background: var(--surface);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+}
+
+.iconOn {
+  background: var(--accent-tint);
+  box-shadow: var(--accent-outline);
+}
+
+.hint {
+  color: var(--text-2);
+  font-size: var(--fs-13);
+}

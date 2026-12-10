@@ -1,10 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useLayoutEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import { keepStorage } from '../data/services/environment';
 import { playRestOver } from '../data/services/sound';
 import { keepScreenOn } from '../data/services/wakeLock';
 import { useRepositories } from './RepositoriesContext';
+import { NO_TRANSITION, usePageTransition } from './usePageTransition';
 
 export type TabId = 'workout' | 'history' | 'progress' | 'exercises';
 
@@ -20,7 +21,8 @@ function activeTab(path: string): TabId {
 export function useAppViewModel() {
   const repos = useRepositories();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const location = usePageTransition();
+  const { pathname } = location;
   const [phase, setPhase] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [showIntro, setShowIntro] = useState(true);
 
@@ -34,7 +36,7 @@ export function useAppViewModel() {
         if (active) {
           // In the middle of a workout every second counts, so skip the opening animation.
           setShowIntro(false);
-          void navigate('/workout', { replace: true });
+          void navigate('/workout', { replace: true, state: NO_TRANSITION });
         }
         setPhase('ready');
       },
@@ -72,6 +74,8 @@ export function useAppViewModel() {
     showIntro,
     finishIntro: () => setShowIntro(false),
     phase,
+    /** The page to show. It can be one frame behind the address, see usePageTransition. */
+    location,
     tab: activeTab(pathname),
     showTabs: !FULL_SCREEN.test(pathname),
   };

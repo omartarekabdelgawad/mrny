@@ -1,15 +1,44 @@
+import { pickGrip } from '../../domain/grips';
 import { groupBy } from '../../domain/groupBy';
-import { canComplete, findPRs, prefillSets, type SetValues } from '../../domain/sets';
+import { canComplete, completeValues, findPRs, prefillSets, type SetValues } from '../../domain/sets';
+import { BUILT_IN_GRIPS } from '../../models/grips';
 import type {
+  Exercise,
   RestTimer,
   SessionDetail,
   SessionExercise,
+  SessionExerciseDetail,
   SetEntry,
   WorkoutSession,
 } from '../../models/types';
 import type { MrnyDb } from '../db';
 
+export interface StartInput {
+  name: string;
+  templateId?: string;
+  exerciseIds: string[];
+}
+
+/** The completed sets of an exercise from one workout. */
+export interface LastTime {
+  gripId?: string;
+  sets: SetEntry[];
+}
+
 const byOrder = (a: { order: number }, b: { order: number }) => a.order - b.order;
+
+/** New, unticked sets. They are not saved yet. */
+function newSets(sessionExerciseId: string, values: SetValues[], firstOrder = 0): SetEntry[] {
+  return values.map(({ weightKg, reps }, index) => ({
+    id: crypto.randomUUID(),
+    sessionExerciseId,
+    order: firstOrder + index,
+    weightKg,
+    reps,
+    completed: false,
+    isPR: false,
+  }));
+}
 
 export class SessionRepository {
   constructor(private readonly db: MrnyDb) {}
@@ -37,16 +66,17 @@ export class SessionRepository {
     return this.join(sessions);
   }
 
-  /** The completed sets of the latest finished session before `before` that had this exercise. */
-  async getPreviousSets(exerciseId: string, before: number): Promise<SetEntry[]> {
+  /** What was logged for this exercise before `before`, per grip. The newest is first. */
+  async getLastTimes(exerciseId: string, before: number): Promise<LastTime[]> {
     const past = (await this.getExerciseSessions(exerciseId)).filter(
       ({ session }) => session.status === 'finished' && session.startedAt < before,
     );
-    for (const { sets } of past.reverse()) {
+    const latest = new Map<string | undefined, LastTime>();
+    for (const { gripId, sets } of past.reverse()) {
       const done = sets.filter((set) => set.completed);
-      if (done.length) return done;
+      if (done.length && !latest.has(gripId)) latest.set(gripId, { gripId, sets: done });
     }
-    return [];
+    return [...latest.values()];
   }
 
   private async join(sessions: WorkoutSession[]): Promise<SessionDetail[]> {
@@ -59,49 +89,60 @@ export class SessionRepository {
       : await this.db.sets.toArray();
     const exercises = new Map((await this.db.exercises.toArray()).map((exercise) => [exercise.id, exercise]));
 
+    const grips = new Map([...BUILT_IN_GRIPS, ...(await this.db.grips.toArray())].map((grip) => [grip.id, grip]));
+
     const setsByEntry = groupBy(sets.sort(byOrder), (set) => set.sessionExerciseId);
     const entriesBySession = groupBy(entries.sort(byOrder), (entry) => entry.sessionId);
     return sessions.map((session) => ({
       session,
       exercises: (entriesBySession.get(session.id) ?? []).flatMap((entry) => {
         const exercise = exercises.get(entry.exerciseId);
-        return exercise ? [{ entry, exercise, sets: setsByEntry.get(entry.id) ?? [] }] : [];
+        return exercise ? [{ entry, exercise, grip: grips.get(entry.gripId ?? ''), sets: setsByEntry.get(entry.id) ?? [] }] : [];
       }),
     }));
   }
 
   /** Every session with this exercise and its sets, oldest first. */
-  private async getExerciseSessions(exerciseId: string): Promise<{ session: WorkoutSession; sets: SetEntry[] }[]> {
-    const entries = await this.db.sessionExercises.where('exerciseId').equals(exerciseId).toArray();
+  private async getExerciseSessions(exerciseId: string): Promise<(LastTime & { session: WorkoutSession })[]> {
+    const entries = await this.db.sessionExercises.where('exerciseId').equals(exerciseId).sortBy('order');
     const sessions = await this.db.sessions.bulkGet(entries.map((entry) => entry.sessionId));
     const sets = await this.db.sets.where('sessionExerciseId').anyOf(entries.map((entry) => entry.id)).toArray();
     const setsByEntry = groupBy(sets.sort(byOrder), (set) => set.sessionExerciseId);
     return entries
       .flatMap((entry, index) => {
         const session = sessions[index];
-        return session ? [{ session, sets: setsByEntry.get(entry.id) ?? [] }] : [];
+        return session ? [{ session, gripId: entry.gripId, sets: setsByEntry.get(entry.id) ?? [] }] : [];
       })
       .sort((a, b) => a.session.startedAt - b.session.startedAt);
   }
 
   // ---------- Starting and finishing ----------
 
-  /** All or nothing: a transaction makes sure a workout is never half created. */
-  async start(input: { name: string; templateId?: string; exerciseIds: string[] }): Promise<string> {
+  /** Builds a workout without saving it, so it can be shown before it starts. */
+  async prepare({ name, templateId, exerciseIds }: StartInput): Promise<SessionDetail> {
+    const session: WorkoutSession = {
+      id: crypto.randomUUID(),
+      templateId,
+      name,
+      startedAt: Date.now(),
+      status: 'active',
+    };
+    return { session, exercises: await this.buildExercises(session, exerciseIds) };
+  }
+
+  /** Saves a prepared workout; its clock starts now. A transaction makes sure it is never half saved. */
+  async begin({ session, exercises }: SessionDetail): Promise<string> {
     return this.write(async () => {
       const active = await this.getActive();
       if (active) return active.id;
-      const session: WorkoutSession = {
-        id: crypto.randomUUID(),
-        templateId: input.templateId,
-        name: input.name,
-        startedAt: Date.now(),
-        status: 'active',
-      };
-      await this.db.sessions.add(session);
-      await this.insertExercises(session, input.exerciseIds);
+      await this.db.sessions.add({ ...session, startedAt: Date.now() });
+      await this.saveExercises(exercises);
       return session.id;
     });
+  }
+
+  async start(input: StartInput): Promise<string> {
+    return this.begin(await this.prepare(input));
   }
 
   /**
@@ -122,7 +163,7 @@ export class SessionRepository {
       await this.insertExercises(session, exerciseIds);
       const detail = await this.getDetail(session.id);
       for (const set of detail?.exercises.flatMap((item) => item.sets) ?? []) {
-        if (canComplete(set)) await this.setCompleted(set.id, true);
+        if (canComplete(set)) await this.setCompleted(set.id, true, completeValues(set, false) ?? {});
       }
       return session.id;
     });
@@ -153,7 +194,7 @@ export class SessionRepository {
       await this.db.sets.where('sessionExerciseId').anyOf(entries.map((entry) => entry.id)).delete();
       await this.db.sessionExercises.bulkDelete(entries.map((entry) => entry.id));
       await this.db.sessions.delete(sessionId);
-      for (const entry of entries) await this.refreshPRs(entry.exerciseId);
+      for (const entry of entries) await this.refreshPRs(entry);
     });
   }
 
@@ -162,7 +203,7 @@ export class SessionRepository {
       await this.db.sessions.update(sessionId, info);
       // A new date can change which session came first, and so which set was the record.
       const entries = await this.db.sessionExercises.where('sessionId').equals(sessionId).toArray();
-      for (const entry of entries) await this.refreshPRs(entry.exerciseId);
+      for (const entry of entries) await this.refreshPRs(entry);
     });
   }
 
@@ -184,10 +225,12 @@ export class SessionRepository {
       const entry = await this.db.sessionExercises.get(entryId);
       const session = entry && (await this.db.sessions.get(entry.sessionId));
       if (!entry || !session) return;
+      const [built] = await this.buildExercises(session, [exerciseId]);
+      if (!built) return;
       await this.db.sets.where('sessionExerciseId').equals(entryId).delete();
-      await this.db.sessionExercises.update(entryId, { exerciseId, note: undefined });
-      await this.insertSets(entryId, prefillSets(await this.getPreviousSets(exerciseId, session.startedAt)));
-      await this.refreshPRs(entry.exerciseId);
+      await this.db.sessionExercises.update(entryId, { exerciseId, gripId: built.entry.gripId, note: undefined });
+      await this.insertSets(entryId, built.sets);
+      await this.refreshPRs(entry);
     });
   }
 
@@ -197,7 +240,46 @@ export class SessionRepository {
       if (!entry) return;
       await this.db.sets.where('sessionExerciseId').equals(entryId).delete();
       await this.db.sessionExercises.delete(entryId);
-      await this.refreshPRs(entry.exerciseId);
+      await this.refreshPRs(entry);
+    });
+  }
+
+  /**
+   * Changes the grip of an exercise in a workout.
+   * - Nothing ticked yet: the sets are filled in again, with the numbers of the new grip.
+   * - A running workout with ticked sets: those keep their grip, and the new grip gets its own card.
+   * - A past workout: the grip is corrected, and the logged sets stay.
+   */
+  async changeGrip(entryId: string, gripId: string): Promise<void> {
+    await this.write(async () => {
+      const entry = await this.db.sessionExercises.get(entryId);
+      const session = entry && (await this.db.sessions.get(entry.sessionId));
+      const exercise = entry && (await this.db.exercises.get(entry.exerciseId));
+      if (!entry || !session || !exercise || entry.gripId === gripId) return;
+
+      const siblings = await this.db.sessionExercises.where('sessionId').equals(session.id).toArray();
+      if (siblings.some((other) => other.exerciseId === exercise.id && other.gripId === gripId)) return;
+
+      const sets = await this.getSets(entryId);
+      const ticked = sets.some((set) => set.completed);
+      const fresh = await this.buildExercise(session, exercise, entry.order + 1, gripId);
+
+      if (ticked && session.status === 'active') {
+        await this.db.sets.bulkDelete(sets.filter((set) => !set.completed).map((set) => set.id));
+        for (const other of siblings) {
+          if (other.order > entry.order) await this.db.sessionExercises.update(other.id, { order: other.order + 1 });
+        }
+        await this.saveExercises([fresh]);
+        return;
+      }
+
+      await this.db.sessionExercises.update(entryId, { gripId });
+      if (!ticked) {
+        await this.db.sets.bulkDelete(sets.map((set) => set.id));
+        await this.insertSets(entryId, fresh.sets);
+      }
+      await this.refreshPRs(entry);
+      await this.refreshPRs({ ...entry, gripId });
     });
   }
 
@@ -208,15 +290,45 @@ export class SessionRepository {
   private async insertExercises(session: WorkoutSession, exerciseIds: string[]): Promise<void> {
     const existing = await this.db.sessionExercises.where('sessionId').equals(session.id).toArray();
     const present = new Set(existing.map((entry) => entry.exerciseId));
-    let order = existing.reduce((max, entry) => Math.max(max, entry.order + 1), 0);
-    for (const exerciseId of exerciseIds) {
-      if (present.has(exerciseId)) continue;
-      present.add(exerciseId);
-      const entry: SessionExercise = { id: crypto.randomUUID(), sessionId: session.id, exerciseId, order };
-      order += 1;
-      await this.db.sessionExercises.add(entry);
-      await this.insertSets(entry.id, prefillSets(await this.getPreviousSets(exerciseId, session.startedAt)));
-    }
+    const order = existing.reduce((max, entry) => Math.max(max, entry.order + 1), 0);
+    const missing = exerciseIds.filter((id) => !present.has(id));
+    await this.saveExercises(await this.buildExercises(session, missing, order));
+  }
+
+  private async buildExercises(
+    session: WorkoutSession,
+    exerciseIds: string[],
+    firstOrder = 0,
+  ): Promise<SessionExerciseDetail[]> {
+    const found = await this.db.exercises.bulkGet([...new Set(exerciseIds)]);
+    const exercises = found.filter((exercise) => exercise !== undefined);
+    return Promise.all(exercises.map((exercise, index) => this.buildExercise(session, exercise, firstOrder + index)));
+  }
+
+  /** One exercise with the numbers of last time. Without a given grip it takes the last used one. */
+  private async buildExercise(
+    session: WorkoutSession,
+    exercise: Exercise,
+    order: number,
+    gripId?: string,
+  ): Promise<SessionExerciseDetail> {
+    const lastTimes = await this.getLastTimes(exercise.id, session.startedAt);
+    const chosen = gripId ?? pickGrip(exercise, lastTimes[0]?.gripId);
+    const previous = lastTimes.find((last) => last.gripId === chosen)?.sets ?? [];
+    const grip = [...BUILT_IN_GRIPS, ...(await this.db.grips.toArray())].find((item) => item.id === chosen);
+    const entry: SessionExercise = {
+      id: crypto.randomUUID(),
+      sessionId: session.id,
+      exerciseId: exercise.id,
+      ...(chosen && { gripId: chosen }),
+      order,
+    };
+    return { entry, exercise, grip, sets: newSets(entry.id, prefillSets(previous)) };
+  }
+
+  private async saveExercises(exercises: SessionExerciseDetail[]): Promise<void> {
+    await this.db.sessionExercises.bulkAdd(exercises.map((item) => item.entry));
+    await this.db.sets.bulkAdd(exercises.flatMap((item) => item.sets));
   }
 
   // ---------- Sets ----------
@@ -244,15 +356,15 @@ export class SessionRepository {
     });
   }
 
-  async setCompleted(setId: string, completed: boolean): Promise<void> {
+  /** `values` are the final numbers of a ticked set, see `completeValues`. */
+  async setCompleted(setId: string, completed: boolean, values: Partial<SetValues> = {}): Promise<void> {
     await this.write(async () => {
       const set = await this.db.sets.get(setId);
       if (!set) return;
       await this.db.sets.update(setId, {
+        ...values,
         completed,
         completedAt: completed ? Date.now() : undefined,
-        // A ticked set without a weight is a body-weight set.
-        weightKg: completed ? (set.weightKg ?? 0) : set.weightKg,
       });
       await this.refreshPRsOfEntry(set.sessionExerciseId);
     });
@@ -262,29 +374,20 @@ export class SessionRepository {
     return this.db.sets.where('sessionExerciseId').equals(entryId).sortBy('order');
   }
 
-  private async insertSets(sessionExerciseId: string, values: SetValues[], firstOrder = 0): Promise<void> {
-    await this.db.sets.bulkAdd(
-      values.map((value, index) => ({
-        ...value,
-        id: crypto.randomUUID(),
-        sessionExerciseId,
-        order: firstOrder + index,
-        completed: false,
-        isPR: false,
-      })),
-    );
+  private async insertSets(entryId: string, values: SetValues[], firstOrder = 0): Promise<void> {
+    await this.db.sets.bulkAdd(newSets(entryId, values, firstOrder));
   }
 
   // ---------- Personal records ----------
 
   private async refreshPRsOfEntry(entryId: string): Promise<void> {
     const entry = await this.db.sessionExercises.get(entryId);
-    if (entry) await this.refreshPRs(entry.exerciseId);
+    if (entry) await this.refreshPRs(entry);
   }
 
-  /** Recalculates `isPR` for the whole history of one exercise and saves what changed. */
-  private async refreshPRs(exerciseId: string): Promise<void> {
-    const sessions = await this.getExerciseSessions(exerciseId);
+  /** Recalculates `isPR` for the whole history of one exercise + grip and saves what changed. */
+  private async refreshPRs({ exerciseId, gripId }: Pick<SessionExercise, 'exerciseId' | 'gripId'>): Promise<void> {
+    const sessions = (await this.getExerciseSessions(exerciseId)).filter((item) => item.gripId === gripId);
     const prs = findPRs(sessions.map((item) => item.sets));
     for (const set of sessions.flatMap((item) => item.sets)) {
       if (set.isPR !== prs.has(set.id)) await this.db.sets.update(set.id, { isPR: prs.has(set.id) });
@@ -292,7 +395,7 @@ export class SessionRepository {
   }
 
   private write<T>(work: () => Promise<T>): Promise<T> {
-    const { sessions, sessionExercises, sets, exercises } = this.db;
-    return this.db.transaction('rw', [sessions, sessionExercises, sets, exercises], work);
+    const { sessions, sessionExercises, sets, exercises, grips } = this.db;
+    return this.db.transaction('rw', [sessions, sessionExercises, sets, exercises, grips], work);
   }
 }

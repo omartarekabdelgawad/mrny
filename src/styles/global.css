@@ -6,15 +6,19 @@
 
 html {
   background: var(--bg);
+  /* No rubber-band scrolling, like a native app */
+  overscroll-behavior: none;
   -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
-  background: var(--bg);
+  overscroll-behavior: none;
   color: var(--text);
   font-family: var(--font-body);
   font-size: var(--fs-15);
+  /* All digits are equally wide, so numbers don't jump when they change */
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
@@ -41,21 +45,8 @@ button {
   text-align: inherit;
   cursor: pointer;
   touch-action: manipulation;
-}
-
-/* Colour changes fade, and a pressed button sinks in slightly. */
-button,
-a,
-input {
-  transition:
-    transform var(--time-quick) var(--ease-soft),
-    background-color var(--time-quick) var(--ease-soft),
-    box-shadow var(--time-quick) var(--ease-soft),
-    color var(--time-quick) var(--ease-soft);
-}
-
-button:active:not(:disabled) {
-  transform: scale(0.97);
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 button:disabled {
@@ -66,6 +57,9 @@ a {
   color: inherit;
   text-decoration: none;
   touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 /* 16px or more: below that, iOS zooms in when an input gets the focus. */
@@ -94,6 +88,51 @@ input {
 .launch img {
   width: var(--logo-width);
   height: auto;
+}
+
+/* Page changes (View Transitions API): the old page fades out, the new one floats up.
+   The background and the tab bar are separate pictures, so they stay where they are. */
+main {
+  view-transition-name: page;
+}
+
+::view-transition {
+  background: var(--bg);
+  pointer-events: none;
+}
+
+::view-transition-group(page) {
+  animation: none;
+}
+
+::view-transition-old(page) {
+  animation: page-out 0.14s var(--ease-soft) both;
+}
+
+::view-transition-new(page) {
+  animation: page-in 0.32s var(--ease-settle) 0.06s both;
+}
+
+::view-transition-group(tabs),
+::view-transition-new(tabs) {
+  animation: none;
+}
+
+::view-transition-old(tabs) {
+  display: none;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
 }
 
 /* "Reduce Motion" in the iPhone settings switches all movement off. */

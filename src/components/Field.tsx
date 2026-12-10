@@ -2,6 +2,8 @@ import { useState, type InputHTMLAttributes } from 'react';
 import { parseReps, parseWeight } from '../domain/sets';
 import styles from './Field.module.css';
 import { LineIcon } from './LineIcon';
+import { RollingNumber } from './RollingNumber';
+import { Pressable } from './Pressable';
 
 interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value'> {
   label: string;
@@ -35,11 +37,11 @@ export function SearchField(props: { label: string; placeholder: string; value: 
         onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
       />
       {props.value && (
-        <button type="button" className={styles.clear} onClick={() => props.onChange('')} aria-label="Clear search">
+        <Pressable className={styles.clear} onClick={() => props.onChange('')} aria-label="Clear search">
           <span className={styles.clearDot}>
             <LineIcon name="close" size={14} strokeWidth={3} />
           </span>
-        </button>
+        </Pressable>
       )}
     </div>
   );
@@ -54,15 +56,22 @@ interface NumberInputProps {
   className?: string;
   invalid?: boolean;
   autoFocus?: boolean;
+  placeholder?: string;
+  onEnter?: () => void;
+  onLeave?: () => void;
+  /** The digits roll when the value changes from outside, for example with the + button. */
+  rolling?: boolean;
 }
 
 /**
  * Keeps the typed text while focused, so "22." isn't turned into "22" mid-typing.
  * Every change is reported at once, so nothing is lost if the app closes.
+ * When the value changes from outside, the typed text is out of date and no longer shown.
  */
-export function NumberInput({ label, value, onChange, mode, className, invalid, autoFocus }: NumberInputProps) {
-  const [draft, setDraft] = useState<string | null>(null);
-  return (
+export function NumberInput({ label, value, onChange, mode, className, invalid, autoFocus, ...rest }: NumberInputProps) {
+  const [draft, setDraft] = useState<{ text: string; value: number | null } | null>(null);
+  const typed = draft && draft.value === value ? draft.text : null;
+  const input = (
     <input
       className={className}
       type="text"
@@ -71,21 +80,37 @@ export function NumberInput({ label, value, onChange, mode, className, invalid, 
       aria-label={label}
       aria-invalid={invalid || undefined}
       autoFocus={autoFocus}
-      value={draft ?? value ?? ''}
+      placeholder={rest.placeholder}
+      value={typed ?? value ?? ''}
       onFocus={(event) => {
-        setDraft(value === null ? '' : String(value));
-        const input = event.currentTarget;
-        requestAnimationFrame(() => input.setSelectionRange(0, input.value.length));
+        setDraft({ text: value === null ? '' : String(value), value });
+        rest.onEnter?.();
+        const field = event.currentTarget;
+        requestAnimationFrame(() => field.setSelectionRange(0, field.value.length));
       }}
-      onBlur={() => setDraft(null)}
+      onBlur={() => {
+        setDraft(null);
+        rest.onLeave?.();
+      }}
       onChange={(event) => {
         const text = event.target.value;
-        setDraft(text);
         const next = mode === 'decimal' ? parseWeight(text) : parseReps(text);
         // Text that isn't a number is ignored; an empty field clears the value.
-        if (next !== null || text.trim() === '') onChange(next);
+        const accepted = next !== null || text.trim() === '';
+        setDraft({ text, value: accepted ? next : value });
+        if (accepted) onChange(next);
       }}
     />
+  );
+  if (!rest.rolling) return input;
+
+  // Text in an input can't roll. So while nobody types, the number is drawn on top of it.
+  const showRolling = typed === null && value !== null;
+  return (
+    <span className={styles.rolling} data-rolling={showRolling}>
+      {input}
+      {showRolling && <RollingNumber value={value} className={styles.digits} />}
+    </span>
   );
 }
 

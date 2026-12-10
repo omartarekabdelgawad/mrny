@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { Button } from './Button';
 import { LineIcon, type LineIconName } from './LineIcon';
+import { Pressable } from './Pressable';
 import styles from './Sheet.module.css';
 import { playSheetExit } from './sheetExit';
 
@@ -43,9 +44,9 @@ export function Sheet({ title, onClose, children, full = false }: SheetProps) {
       <div className={styles.content}>
         <div className={styles.header}>
           <h2 className={styles.title}>{title}</h2>
-          <button type="button" className={styles.close} onClick={onClose} aria-label="Close">
+          <Pressable className={styles.close} onClick={onClose} aria-label="Close">
             <LineIcon name="close" size={18} strokeWidth={2.6} />
-          </button>
+          </Pressable>
         </div>
         {children}
       </div>
@@ -87,10 +88,10 @@ export function MenuSheet({ title, items, onClose }: { title: string; items: Men
     <Sheet title={title} onClose={onClose}>
       <div className={styles.menu}>
         {items.map((item) => (
-          <button key={item.label} type="button" className={styles.menuItem} onClick={item.onSelect}>
+          <Pressable key={item.label} className={styles.menuItem} onClick={item.onSelect}>
             <LineIcon name={item.icon} className={styles.menuIcon} />
             {item.label}
-          </button>
+          </Pressable>
         ))}
       </div>
     </Sheet>

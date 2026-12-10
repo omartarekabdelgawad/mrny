@@ -1,20 +1,35 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { useRepositories } from '../../app/RepositoriesContext';
-import { describeExercise, formatSet, plural } from '../../domain/format';
-import { canComplete } from '../../domain/sets';
+import type { LastTime } from '../../data/repositories/SessionRepository';
+import { describeExercise, formatLastSet, formatNumber, formatSet, plural } from '../../domain/format';
+import { hasGripChoice } from '../../domain/grips';
+import {
+  canComplete,
+  completeValues,
+  DEFAULT_REPS,
+  maxWeight,
+  nextOpenSet,
+  stepReps,
+  stepWeight,
+} from '../../domain/sets';
 import type { MachineIconId } from '../../models/machineIcons';
 import type { SessionDetail, SetEntry } from '../../models/types';
+import type { GripOption } from '../grips/GripPicker';
 
 export interface SetRow {
   id: string;
   number: number;
   previous: string;
+  /** "Last: 40 kg × 12", shown next to the − and + buttons. */
+  hint: string;
   weightKg: number | null;
   reps: number | null;
   completed: boolean;
   isPR: boolean;
   needsReps: boolean;
+  /** The set I'm on. It shows the − and + buttons. */
+  isCurrent: boolean;
 }
 
 export interface ExerciseCardData {
@@ -25,61 +40,121 @@ export interface ExerciseCardData {
   iconId: MachineIconId;
   setupNote?: string;
   note: string;
-  repsLabel: string;
+  isCardio: boolean;
+  /** Null when there is nothing to choose: then the card shows no dropdown. */
+  grip: { name: string; iconId: GripOption['iconId']; open: boolean; options: GripOption[] } | null;
+  canAddGrip: boolean;
   sets: SetRow[];
 }
 
 export type EditorDialog =
-  | { type: 'menu' | 'note' | 'swap' | 'remove'; entryId: string }
+  | { type: 'menu' | 'note' | 'swap' | 'remove' | 'addGrip'; entryId: string }
   | { type: 'confirmSwap'; entryId: string; exerciseId: string }
   | { type: 'set'; entryId: string; setId: string }
-  | { type: 'add' };
+  | { type: 'add' }
+  | { type: 'notSaved' };
 
 /** Everything the live workout and "edit a past workout" have in common. */
 export function useSessionEditor(detail: SessionDetail | null | undefined, onSetDone?: () => void) {
-  const { sessions } = useRepositories();
+  const { sessions, grips } = useRepositories();
   const [dialog, setDialog] = useState<EditorDialog | null>(null);
   const [needsReps, setNeedsReps] = useState<string | null>(null);
+  const [openGrips, setOpenGrips] = useState<string | null>(null);
+  const [current, setCurrent] = useState<{ entryId: string | null; setId: string | null }>({ entryId: null, setId: null });
 
-  const exerciseIds = detail?.exercises.map((item) => item.entry.exerciseId) ?? [];
+  // Changes are on screen at once, before the database has saved them ("optimistic UI").
+  const [changed, setChanged] = useState<Record<string, Partial<SetEntry>>>({});
+  const save = async (setId: string, changes: Partial<SetEntry>, write: () => Promise<void>) => {
+    setChanged((old) => ({ ...old, [setId]: { ...old[setId], ...changes } }));
+    try {
+      await write();
+    } catch {
+      // Show what is really stored again, and say so.
+      setChanged(({ [setId]: _undone, ...rest }) => rest);
+      setDialog({ type: 'notSaved' });
+    }
+  };
+
+  const exercises = (detail?.exercises ?? []).map((item) => ({
+    ...item,
+    sets: item.sets.map((set) => ({ ...set, ...changed[set.id] })),
+  }));
+  const exerciseIds = exercises.map((item) => item.entry.exerciseId);
   const startedAt = detail?.session.startedAt ?? 0;
-  const previous = useLiveQuery(
+  const lastTimes = useLiveQuery(
     async () =>
-      new Map<string, SetEntry[]>(
-        await Promise.all(
-          exerciseIds.map(async (id) => [id, await sessions.getPreviousSets(id, startedAt)] as const),
-        ),
+      new Map<string, LastTime[]>(
+        await Promise.all(exerciseIds.map(async (id) => [id, await sessions.getLastTimes(id, startedAt)] as const)),
       ),
     [sessions, exerciseIds.join(), startedAt],
   );
+  const allGrips = useLiveQuery(() => grips.getAll(), [grips]);
 
-  const cards: ExerciseCardData[] = (detail?.exercises ?? []).map(({ entry, exercise, sets }) => ({
-    entryId: entry.id,
-    exerciseId: exercise.id,
-    name: exercise.name,
-    subtitle: describeExercise(exercise),
-    iconId: exercise.iconId,
-    setupNote: exercise.setupNote,
-    note: entry.note ?? '',
-    repsLabel: exercise.equipment === 'Cardio' ? 'Min' : 'Reps',
-    sets: sets.map((set, index) => {
-      const last = previous?.get(exercise.id)?.[index];
-      return {
-        id: set.id,
-        number: index + 1,
-        previous: last ? formatSet(last, exercise.equipment) : '–',
-        weightKg: set.weightKg,
-        reps: set.reps,
-        completed: set.completed,
-        isPR: set.completed && set.isPR,
-        needsReps: set.id === needsReps && !canComplete(set),
-      };
-    }),
-  }));
+  const isLive = detail?.session.status === 'active';
+  const chosen = exercises.flatMap((item) => item.sets).find((set) => set.id === current.setId)?.id;
+  const open = exercises.map((item) => ({ entryId: item.entry.id, sets: item.sets }));
+  const currentSetId = chosen ?? (isLive ? nextOpenSet(open, current.entryId) : null);
+
+  const cards: ExerciseCardData[] = exercises.map(({ entry, exercise, grip, sets }) => {
+    const history = lastTimes?.get(exercise.id) ?? [];
+    const previous = history.find((last) => last.gripId === entry.gripId)?.sets ?? [];
+    const inWorkout = exercises.filter((other) => other.exercise.id === exercise.id).map((other) => other.entry.gripId);
+
+    const options = (exercise.gripIds ?? []).flatMap((gripId): GripOption[] => {
+      const option = allGrips?.find((item) => item.id === gripId);
+      if (!option) return [];
+      const selected = gripId === entry.gripId;
+      const last = maxWeight(history.find((item) => item.gripId === gripId)?.sets ?? []);
+      const disabled = !selected && inWorkout.includes(gripId);
+      return [
+        {
+          ...option,
+          selected,
+          disabled,
+          last: disabled ? 'In this workout' : last > 0 ? `${formatNumber(last)} kg` : '–',
+        },
+      ];
+    });
+
+    return {
+      entryId: entry.id,
+      exerciseId: exercise.id,
+      name: exercise.name,
+      subtitle: describeExercise(exercise),
+      iconId: exercise.iconId,
+      setupNote: exercise.setupNote,
+      note: entry.note ?? '',
+      isCardio: exercise.equipment === 'Cardio',
+      grip:
+        hasGripChoice(exercise) && grip
+          ? { name: grip.name, iconId: grip.iconId, open: openGrips === entry.id, options }
+          : null,
+      canAddGrip: exercise.equipment === 'Cable',
+      sets: sets.map((set, index) => {
+        const last = previous[index];
+        return {
+          id: set.id,
+          number: index + 1,
+          previous: last ? formatSet(last, exercise.equipment) : '–',
+          hint: last ? `Last: ${formatLastSet(last, exercise.equipment)}` : 'No set to compare with yet',
+          weightKg: set.weightKg,
+          reps: set.reps,
+          completed: set.completed,
+          isPR: set.completed && set.isPR,
+          needsReps: set.id === needsReps && !canComplete(set),
+          isCurrent: set.id === currentSetId,
+        };
+      }),
+    };
+  });
 
   const dialogCard = dialog && 'entryId' in dialog ? cards.find((card) => card.entryId === dialog.entryId) : undefined;
   const loggedSets = dialogCard?.sets.filter((set) => set.completed).length ?? 0;
   const close = () => setDialog(null);
+  const setWeight = (setId: string, weightKg: number | null) =>
+    void save(setId, { weightKg }, () => sessions.updateSet(setId, { weightKg }));
+  const setReps = (setId: string, reps: number | null) =>
+    void save(setId, { reps }, () => sessions.updateSet(setId, { reps }));
 
   return {
     cards,
@@ -87,18 +162,34 @@ export function useSessionEditor(detail: SessionDetail | null | undefined, onSet
     dialog,
     dialogCard,
     loggedSetsText: plural(loggedSets, 'logged set'),
+    /** Changes whenever cards or rows move, so the views know when to glide. */
+    layoutKey: [currentSetId, openGrips, ...cards.map((card) => `${card.entryId}${card.sets.length}`)].join(),
     open: setDialog,
     close,
 
-    setWeight: (setId: string, weightKg: number | null) => void sessions.updateSet(setId, { weightKg }),
-    setReps: (setId: string, reps: number | null) => void sessions.updateSet(setId, { reps }),
-    toggleSet: async (set: SetRow) => {
-      if (!set.completed && !canComplete(set)) {
+    selectSet: (entryId: string, setId: string) => setCurrent({ entryId, setId }),
+    setWeight,
+    setReps,
+    stepWeight: (set: SetRow, direction: 1 | -1) => setWeight(set.id, stepWeight(set.weightKg, direction)),
+    stepReps: (set: SetRow, direction: 1 | -1, isCardio: boolean) =>
+      setReps(set.id, stepReps(set.reps, direction, isCardio)),
+    /** A ticked set can't stay without reps when I leave the field. */
+    leaveReps: (set: SetRow, isCardio: boolean) => {
+      if (set.completed && set.reps === null && !isCardio) setReps(set.id, DEFAULT_REPS);
+    },
+    toggleSet: async (set: SetRow, { entryId, isCardio }: Pick<ExerciseCardData, 'entryId' | 'isCardio'>) => {
+      if (set.completed) {
+        await save(set.id, { completed: false }, () => sessions.setCompleted(set.id, false));
+        return;
+      }
+      const values = completeValues(set, isCardio);
+      if (!values) {
         setNeedsReps(set.id);
         return;
       }
-      await sessions.setCompleted(set.id, !set.completed);
-      if (!set.completed) onSetDone?.();
+      setCurrent({ entryId, setId: null });
+      onSetDone?.();
+      await save(set.id, { ...values, completed: true }, () => sessions.setCompleted(set.id, true, values));
     },
     addSet: (entryId: string) => void sessions.addSet(entryId),
     /** Removes the last set. A ticked one asks first, because it holds logged numbers. */
@@ -112,6 +203,18 @@ export function useSessionEditor(detail: SessionDetail | null | undefined, onSet
       void sessions.removeSet(setId);
       close();
     },
+
+    toggleGrips: (entryId: string) => setOpenGrips((old) => (old === entryId ? null : entryId)),
+    chooseGrip: (entryId: string, gripId: string) => {
+      setOpenGrips(null);
+      void sessions.changeGrip(entryId, gripId);
+    },
+    gripAdded: (entryId: string, gripId: string) => {
+      setOpenGrips(null);
+      void sessions.changeGrip(entryId, gripId);
+      close();
+    },
+
     saveNote: (entryId: string, note: string) => {
       void sessions.setNote(entryId, note);
       close();

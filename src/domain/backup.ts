@@ -1,3 +1,4 @@
+import { BUILT_IN_GRIPS, GRIP_ICON_IDS, type Grip } from '../models/grips';
 import { MACHINE_ICON_IDS } from '../models/machineIcons';
 import {
   EQUIPMENT,
@@ -11,6 +12,7 @@ import {
   type WorkoutSession,
   type WorkoutTemplate,
 } from '../models/types';
+import { withFirstGrip, withGrips } from './grips';
 import { SCHEMA_VERSION } from './settings';
 
 export interface BackupData {
@@ -21,6 +23,8 @@ export interface BackupData {
   sets: SetEntry[];
   bodyWeight: BodyWeightEntry[];
   earnedAwards: EarnedAward[];
+  /** My own grips. The built-in ones are part of the app. */
+  grips: Grip[];
   settings: Settings;
 }
 
@@ -63,6 +67,7 @@ const exercise: Shape<Exercise> = {
   iconId: oneOf(MACHINE_ICON_IDS),
   aliases: listOf(text),
   setupNote: optional(text),
+  gripIds: optional(listOf(id)),
   isCustom: flag,
   archived: flag,
 };
@@ -76,7 +81,7 @@ const session: Shape<WorkoutSession> = {
   status: oneOf(['active', 'draft', 'finished']),
   rest: optional(shaped({ endsAt: amount, totalSeconds: amount })),
 };
-const sessionExercise: Shape<SessionExercise> = { id, sessionId: id, exerciseId: id, order: amount, note: optional(text) };
+const sessionExercise: Shape<SessionExercise> = { id, sessionId: id, exerciseId: id, gripId: optional(id), order: amount, note: optional(text) };
 const set: Shape<SetEntry> = {
   id,
   sessionExerciseId: id,
@@ -89,6 +94,7 @@ const set: Shape<SetEntry> = {
 };
 const bodyWeight: Shape<BodyWeightEntry> = { id, date: day, weightKg: amount };
 const award: Shape<EarnedAward> = { id, awardId: id, earnedAt: amount, sessionId: optional(id), seen: flag };
+const grip: Shape<Grip> = { id, name: text, iconId: oneOf(GRIP_ICON_IDS) };
 const settings: Shape<Settings> = {
   id: oneOf(['settings']),
   defaultRestSeconds: amount,
@@ -107,6 +113,7 @@ const LISTS: { key: Exclude<keyof BackupData, 'settings'>; label: string; check:
   { key: 'sets', label: 'sets', check: shaped(set) },
   { key: 'bodyWeight', label: 'body weights', check: shaped(bodyWeight) },
   { key: 'earnedAwards', label: 'awards', check: shaped(award) },
+  { key: 'grips', label: 'grips', check: shaped(grip) },
 ];
 
 /** Every link between rows must point to a row that is in the file. */
@@ -118,6 +125,13 @@ function findBrokenLink(data: BackupData): string | null {
   if (!data.sessionExercises.every((row) => sessions.has(row.sessionId) && exercises.has(row.exerciseId))) {
     return 'A workout refers to an exercise that is missing.';
   }
+  const grips = ids([...BUILT_IN_GRIPS, ...data.grips]);
+  if (
+    !data.sessionExercises.every((row) => !row.gripId || grips.has(row.gripId)) ||
+    !data.exercises.every((row) => row.gripIds?.every((gripId) => grips.has(gripId)) ?? true)
+  ) {
+    return 'An exercise refers to a grip that is missing.';
+  }
   if (!data.sets.every((row) => entries.has(row.sessionExerciseId))) return 'Some sets belong to a missing workout.';
   if (!data.templates.every((row) => row.exerciseIds.every((exerciseId) => exercises.has(exerciseId)))) {
     return 'A workout day refers to an exercise that is missing.';
@@ -127,6 +141,22 @@ function findBrokenLink(data: BackupData): string | null {
     return 'It has two body weights for one day.';
   }
   return null;
+}
+
+/** Backups from before version 2 know nothing about grips yet. */
+function upgrade(backup: Backup): Backup {
+  if (backup.schemaVersion >= 2) return backup;
+  const { data } = backup;
+  return {
+    ...backup,
+    schemaVersion: SCHEMA_VERSION,
+    data: {
+      ...data,
+      exercises: data.exercises.map(withGrips),
+      sessionExercises: data.sessionExercises.map(withFirstGrip),
+      settings: { ...data.settings, schemaVersion: SCHEMA_VERSION },
+    },
+  };
 }
 
 /** Checks a file completely before anything on the phone is replaced. */
@@ -144,6 +174,7 @@ export function parseBackup(fileText: string): BackupResult {
   if (typeof file.schemaVersion !== 'number' || file.schemaVersion > SCHEMA_VERSION) {
     return fail('This backup comes from a newer version of MRNY. Update the app first.');
   }
+  if (file.schemaVersion < 2) file.data.grips = [];
   for (const { key, label, check } of LISTS) {
     const rows = file.data[key];
     if (!Array.isArray(rows) || !rows.every(check)) return fail(`The ${label} in this backup are damaged.`);
@@ -156,5 +187,5 @@ export function parseBackup(fileText: string): BackupResult {
   // Every field was checked above, so this cast is safe.
   const backup = file as unknown as Backup;
   const broken = findBrokenLink(backup.data);
-  return broken ? fail(broken) : { ok: true, backup };
+  return broken ? fail(broken) : { ok: true, backup: upgrade(backup) };
 }

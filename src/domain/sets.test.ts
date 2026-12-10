@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { bestSet, canComplete, findPRs, parseReps, parseWeight, prefillSets } from './sets';
+import {
+  bestSet,
+  canComplete,
+  completeValues,
+  findPRs,
+  nextOpenSet,
+  parseReps,
+  parseWeight,
+  prefillSets,
+  stepReps,
+  stepWeight,
+} from './sets';
 import { makeSet, makeSets } from './testData';
 
 describe('prefillSets', () => {
@@ -35,6 +46,38 @@ describe('typed numbers', () => {
     expect(canComplete({ weightKg: 60, reps: null })).toBe(false);
     expect(canComplete({ weightKg: null, reps: 12 })).toBe(true);
   });
+});
+
+describe('ticking a set', () => {
+  it('saves empty reps as 12, and an empty weight as body weight', () => {
+    expect(completeValues({ weightKg: 40, reps: null }, false)).toEqual({ weightKg: 40, reps: 12 });
+    expect(completeValues({ weightKg: null, reps: 8 }, false)).toEqual({ weightKg: 0, reps: 8 });
+  });
+
+  it('still asks for the minutes of cardio, and refuses 0 reps', () => {
+    expect(completeValues({ weightKg: null, reps: null }, true)).toBeNull();
+    expect(completeValues({ weightKg: 40, reps: 0 }, false)).toBeNull();
+  });
+});
+
+it('steps weight by 2.5 kg and reps by 1, within limits', () => {
+  expect(stepWeight(40, 1)).toBe(42.5);
+  expect(stepWeight(1.25, -1)).toBe(0);
+  expect(stepWeight(null, 1)).toBe(2.5);
+  expect(stepReps(null, -1, false)).toBe(11);
+  expect(stepReps(null, 1, true)).toBe(1);
+  expect(stepReps(1, -1, false)).toBe(1);
+});
+
+it('moves on to the next open set of the same exercise first', () => {
+  const card = (entryId: string, ...done: boolean[]) => ({
+    entryId,
+    sets: done.map((completed, index) => ({ id: `${entryId}${index}`, completed })),
+  });
+  expect(nextOpenSet([card('a', false), card('b', true, false)], 'b')).toBe('b1');
+  expect(nextOpenSet([card('a', false), card('b', true, true)], 'b')).toBe('a0');
+  expect(nextOpenSet([card('a', false)], null)).toBe('a0');
+  expect(nextOpenSet([card('a', true)], 'a')).toBeNull();
 });
 
 describe('findPRs', () => {

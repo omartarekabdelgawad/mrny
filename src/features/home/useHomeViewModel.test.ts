@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import { createTestRepositories, renderViewModel } from '../../app/testApp';
 import { useHomeViewModel } from './useHomeViewModel';
 
-it('starts a workout day and then offers to resume it', async () => {
+it('asks before it opens a workout day, and offers to resume a running one', async () => {
   const repos = createTestRepositories();
   const exerciseIds = ['seed-bench-press', 'seed-pec-deck', 'seed-dips', 'seed-skull-crusher'];
   await repos.templates.create({ name: 'Chest & Triceps', exerciseIds });
@@ -16,6 +16,11 @@ it('starts a workout day and then offers to resume it', async () => {
   expect(card?.chips).toEqual(['Bench Press', 'Pec Deck', 'Dips', '+1']);
 
   act(() => result.current.vm?.startDay(card?.id ?? ''));
+  expect(result.current.vm?.asking?.title).toBe('Start Chest & Triceps?');
+  expect(result.current.path).toBe('/');
+  act(() => result.current.vm?.confirmStart());
   await waitFor(() => expect(result.current.path).toBe('/workout'));
+
+  await repos.sessions.start({ name: 'Chest & Triceps', exerciseIds });
   await waitFor(() => expect(result.current.vm?.resume?.name).toBe('Chest & Triceps'));
 });

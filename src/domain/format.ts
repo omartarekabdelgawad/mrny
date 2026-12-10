@@ -1,5 +1,7 @@
 import { format, isSameYear } from 'date-fns';
+import type { Grip } from '../models/grips';
 import type { Equipment, Exercise } from '../models/types';
+import { hasGripChoice } from './grips';
 
 const numberFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 
@@ -46,7 +48,15 @@ export function formatSet(set: { weightKg: number | null; reps: number | null },
   return `${set.weightKg ? formatNumber(set.weightKg) : 'BW'} × ${reps}`;
 }
 
-export function describeExercise(exercise: Exercise): string {
+/** The longer version for the hint: "40 kg × 12" or "Body weight × 12". */
+export function formatLastSet(set: { weightKg: number | null; reps: number | null }, equipment: Equipment): string {
+  if (equipment === 'Cardio') return formatSet(set, equipment);
+  return `${set.weightKg ? `${formatNumber(set.weightKg)} kg` : 'Body weight'} × ${set.reps ?? 0}`;
+}
+
+/** "Cable · Back", plus the grip if there was something to choose. */
+export function describeExercise(exercise: Exercise, grip?: Grip): string {
   if (exercise.equipment === 'Cardio' && exercise.muscleGroup === 'Cardio') return 'Cardio';
-  return `${exercise.equipment} · ${exercise.muscleGroup}`;
+  const text = `${exercise.equipment} · ${exercise.muscleGroup}`;
+  return grip && hasGripChoice(exercise) ? `${text} · ${grip.name}` : text;
 }

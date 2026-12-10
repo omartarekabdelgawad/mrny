@@ -1,7 +1,7 @@
 .calendar {
   padding: var(--sp-8) var(--sp-12) var(--sp-14);
   border-radius: var(--sp-24);
-  background: var(--surface);
+  background: var(--card);
   display: flex;
   flex-direction: column;
   gap: var(--sp-6);
@@ -97,7 +97,7 @@
 .session {
   padding: var(--sp-12) var(--sp-14);
   border-radius: var(--radius-card-sm);
-  background: var(--surface);
+  background: var(--card);
   display: flex;
   align-items: center;
   gap: var(--sp-14);
@@ -174,7 +174,7 @@
 .exercise {
   padding: var(--sp-14) var(--sp-16);
   border-radius: var(--radius-card);
-  background: var(--surface);
+  background: var(--card);
   display: flex;
   flex-direction: column;
   gap: var(--sp-10);
@@ -245,7 +245,7 @@
   min-height: var(--row);
   padding: var(--sp-12) var(--sp-16);
   border-radius: var(--radius-card-sm);
-  background: var(--accent-tint);
+  background: var(--card-tint);
   display: flex;
   align-items: center;
   gap: var(--sp-12);

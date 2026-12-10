@@ -3,6 +3,7 @@ import { Button } from '../../components/Button';
 import { ListCard } from '../../components/Card';
 import { LineIcon, type LineIconName } from '../../components/LineIcon';
 import { Logo } from '../../components/Logo';
+import { Pressable } from '../../components/Pressable';
 import { Screen, ScreenTitle, SectionLabel, TopBar } from '../../components/Screen';
 import { Sheet } from '../../components/Sheet';
 import styles from './Settings.module.css';
@@ -107,29 +108,29 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 
 function ActionRow(props: { icon: LineIconName; label: string; detail?: string; onClick: () => void }) {
   return (
-    <button type="button" className={styles.row} onClick={props.onClick}>
+    <Pressable className={styles.row} onClick={props.onClick}>
       <LineIcon name={props.icon} strokeWidth={2.2} className={styles.icon} />
       <span className={styles.actionText}>
         <span className={styles.action}>{props.label}</span>
         {props.detail && <span className={styles.detail}>{props.detail}</span>}
       </span>
       <LineIcon name="right" size={18} strokeWidth={2.4} className={styles.chevron} />
-    </button>
+    </Pressable>
   );
 }
 
 function Stepper(props: { value: string; less: string; more: string; onLess: () => void; onMore: () => void }) {
   return (
     <span className={styles.stepper}>
-      <button type="button" className={styles.step} onClick={props.onLess} aria-label={props.less}>
+      <Pressable className={styles.step} onClick={props.onLess} aria-label={props.less}>
         <LineIcon name="minus" size={18} strokeWidth={2.6} />
-      </button>
+      </Pressable>
       <span className={styles.stepValue} aria-live="polite">
         {props.value}
       </span>
-      <button type="button" className={styles.step} onClick={props.onMore} aria-label={props.more}>
+      <Pressable className={styles.step} onClick={props.onMore} aria-label={props.more}>
         <LineIcon name="plus" size={18} strokeWidth={2.6} />
-      </button>
+      </Pressable>
     </span>
   );
 }

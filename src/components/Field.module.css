@@ -93,3 +93,24 @@
   outline: none;
   box-shadow: var(--accent-outline);
 }
+
+.rolling {
+  position: relative;
+  display: grid;
+}
+
+/* The input keeps its number for VoiceOver, but shows it see-through. */
+.rolling[data-rolling='true'] input {
+  color: transparent;
+}
+
+.digits {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  font-family: var(--font-display);
+  font-size: var(--fs-22);
+  font-weight: 600;
+  pointer-events: none;
+}

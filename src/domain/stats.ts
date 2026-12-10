@@ -8,7 +8,7 @@ export interface SessionStats {
   sets: number;
   volumeKg: number;
   exercises: number;
-  /** Exercises that got a new heaviest weight. */
+  /** Exercises (per grip) that got a new heaviest weight. */
   prs: number;
 }
 
@@ -25,7 +25,8 @@ export function sessionStats({ session, exercises }: SessionDetail): SessionStat
     durationMs: Math.max(0, (session.endedAt ?? session.startedAt) - session.startedAt),
     sets: sets.length,
     volumeKg: sets.reduce((sum, set) => sum + setVolume(set), 0),
-    exercises: done.length,
+    // An exercise done with two grips has two entries, but is still one exercise.
+    exercises: new Set(done.map((item) => item.entry.exerciseId)).size,
     prs: done.filter((item) => item.sets.some((set) => set.completed && set.isPR)).length,
   };
 }
@@ -103,13 +104,23 @@ export interface ExerciseProgress {
   best?: SetEntry;
 }
 
-export function exerciseProgress(history: SessionDetail[], exerciseId: string, range: Range, now: number): ExerciseProgress {
+/** Only counts the sets with this grip. Exercises without grips pass undefined. */
+export function exerciseProgress(
+  history: SessionDetail[],
+  { exerciseId, gripId }: { exerciseId: string; gripId?: string },
+  range: Range,
+  now: number,
+): ExerciseProgress {
   const months = RANGE_MONTHS[range];
   const from = months === null ? -Infinity : addMonths(now, -months).getTime();
   const points: ExercisePoint[] = [];
   for (const { session, exercises } of history) {
     if (session.startedAt < from) continue;
-    const sets = completed(exercises.filter((item) => item.entry.exerciseId === exerciseId).flatMap((item) => item.sets));
+    const sets = completed(
+      exercises
+        .filter(({ entry }) => entry.exerciseId === exerciseId && entry.gripId === gripId)
+        .flatMap((item) => item.sets),
+    );
     if (sets.length === 0) continue;
     points.push({
       sessionId: session.id,

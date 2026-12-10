@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
-import { Link } from 'react-router';
 import type { TabId } from '../app/useAppViewModel';
 import { LineIcon, type LineIconName } from './LineIcon';
+import { PressableLink } from './Pressable';
 import styles from './TabBar.module.css';
 
 const TABS: { id: TabId; label: string; icon: LineIconName; to: string }[] = [
@@ -20,7 +20,7 @@ export function TabBar({ active }: { active: TabId }) {
         aria-hidden="true"
       />
       {TABS.map((tab) => (
-        <Link
+        <PressableLink
           key={tab.id}
           to={tab.to}
           className={tab.id === active ? styles.active : styles.tab}
@@ -28,7 +28,7 @@ export function TabBar({ active }: { active: TabId }) {
         >
           <LineIcon name={tab.icon} size={22} />
           {tab.label}
-        </Link>
+        </PressableLink>
       ))}
     </nav>
   );
