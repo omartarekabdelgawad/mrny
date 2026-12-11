@@ -6,6 +6,8 @@ import styles from './Sheet.module.css';
  */
 export function playSheetExit(sheet: HTMLElement): void {
   const scrollTop = sheet.scrollTop;
+  // Rows that scroll sideways. A copy would jump back to their start.
+  const rows = [...sheet.querySelectorAll('*')].map((element) => element.scrollLeft);
 
   // Wait until React has really removed the sheet. This still runs before the next frame is drawn.
   queueMicrotask(() => {
@@ -21,6 +23,9 @@ export function playSheetExit(sheet: HTMLElement): void {
     layer.append(copy);
     document.body.append(layer);
     copy.scrollTop = scrollTop;
+    copy.querySelectorAll('*').forEach((element, index) => {
+      if (rows[index]) element.scrollLeft = rows[index];
+    });
 
     const animations = layer.getAnimations({ subtree: true });
     void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => layer.remove());

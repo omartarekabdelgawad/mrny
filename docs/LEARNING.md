@@ -387,7 +387,7 @@ A session *copies* the exercise list of its workout day. Changing the day later 
 - **One drawing, many icons:** there is only one body (front and back), and only its left half. `matrix(-1 0 0 1 48 0)` mirrors it. An icon is just a list of muscles, so a new split is one line of data and no new drawing.
 - **`viewBox` as a camera:** the same body is shown close up for the chest, from the waist down for legs, or as a whole. Only the visible window changes.
 - **`as const satisfies`:** TypeScript checks the list and still remembers every id. So `DayIconId` is made from the data, and a typo in an id doesn't compile.
-- **Automatic until I choose:** `iconId` is only stored when I pick an icon. Until then the guess follows the name, so old days got icons without changing the database.
+- **Automatic until I choose:** `icon` is only stored when I pick one. Until then the guess follows the name, so old days got icons without changing the database.
 
 - **A custom icon is data, not a picture:** it stores the muscles and the side of the body, about 50 bytes. The same component draws it, so it is sharp at every size and fits in a backup.
 - **Union types:** `DayIconChoice` is an id from the list *or* my own icon. `typeof icon === 'string'` tells them apart, and TypeScript checks that both are handled.
@@ -401,7 +401,31 @@ A session *copies* the exercise list of its workout day. Changing the day later 
 **Questions I might get**
 
 - *Why not emojis?* There is no emoji for a back or for triceps, and they look different on every phone. These icons use the colours of the app.
-- *Why not a swipe library?* Motion was already there for the spring. The rest is about 150 lines that I can explain.
+- *Why not a swipe library?* Motion was already there for the spring. The rest is about 200 lines that I can explain.
+
+---
+
+## Update 1.6.0: a tour for new people
+
+**Built:** a short tour that opens once, after the opening animation. It shows what MRNY does and how to use it. "Skip" is always there, and Settings → How MRNY works opens it again.
+
+| File | Job |
+|---|---|
+| `src/features/welcome/useTourViewModel.ts` | The texts, and which page I'm on |
+| `src/features/welcome/Tour.tsx` | The full-screen window with Skip, the pages, the dots and the button |
+| `src/features/welcome/TourPicture.tsx` | The example pictures |
+| `isFirstTime` in `src/domain/settings.ts` | The rule: who is new? |
+
+**Concepts**
+
+- **Who is new?** Someone without days, workouts, a nickname or a tour they already saw. So nobody who already uses MRNY gets the tour after an update.
+- **Scroll snap:** the pages are a row that scrolls sideways and stops at each page. The browser does the swiping, so there is no touch code here.
+- **Pictures made of components:** the tour uses the same day icons, award badges and logo as the app. If one changes, the tour changes too, and no image has to be loaded.
+- **The last page depends on where I am:** in the browser it explains how to put MRNY on the phone. In the installed app it explains where the data is.
+
+**Questions I might get**
+
+- *Why does it open again after installing?* On the iPhone, the installed app has its own storage, separate from Safari. It can't know the tour was seen there, so Skip is one tap away.
 
 ---
 

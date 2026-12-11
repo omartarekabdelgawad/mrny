@@ -17,6 +17,7 @@ export function useSettingsViewModel() {
   const data = useLiveQuery(() => repos.backup.readAll(), [repos]);
   const [pending, setPending] = useState<Backup | null>(null);
   const [editingName, setEditingName] = useState(false);
+  const [showsTour, setShowsTour] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
   if (!data) return null;
@@ -40,6 +41,9 @@ export function useSettingsViewModel() {
       void repos.settings.setNickname(nickname);
       setEditingName(false);
     },
+    showsTour,
+    openTour: () => setShowsTour(true),
+    closeTour: () => setShowsTour(false),
     increase: settings.mohanadIncrease ?? false,
     toggleIncrease: () => void repos.settings.setMohanadIncrease(!settings.mohanadIncrease),
     lastBackup: settings.lastBackupAt ? `Last backup: ${formatDay(settings.lastBackupAt, now)}` : 'No backup yet',

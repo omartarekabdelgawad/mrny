@@ -1,0 +1,299 @@
+.tour {
+  width: 100%;
+  max-width: var(--app-width);
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+  animation: tour-in var(--time-medium) var(--ease-soft) backwards;
+}
+
+.tour:focus {
+  outline: none;
+}
+
+.tour::backdrop {
+  background: var(--bg);
+}
+
+.content {
+  height: 100%;
+  padding: calc(var(--safe-top) + var(--sp-8)) 0 calc(var(--safe-bottom) + var(--sp-20));
+  display: grid;
+  grid-template-rows: var(--tap) minmax(0, 1fr) auto;
+}
+
+.top {
+  padding: 0 var(--sp-16);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.page {
+  flex: none;
+  width: 100%;
+  padding: var(--sp-12) var(--sp-24);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  overflow: hidden auto;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+}
+
+/* Takes the space that is left, so the titles stand at about the same height on every page. */
+.picture {
+  flex: 1 0 auto;
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-10);
+}
+
+.title {
+  margin-top: var(--sp-16);
+  font-family: var(--font-display);
+  font-size: var(--fs-36);
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.text {
+  min-height: 7.25em;
+  margin-top: var(--sp-10);
+  color: var(--text-soft);
+  font-size: var(--fs-16);
+  line-height: 1.45;
+}
+
+.bottom {
+  padding: 0 var(--sp-16);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: var(--sp-8);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  transition: background-color var(--time-quick) var(--ease-soft);
+}
+
+.dot[data-on='true'] {
+  background: var(--accent);
+}
+
+.row,
+.card {
+  width: 100%;
+  border-radius: var(--radius-card-sm);
+  background: var(--surface);
+  text-align: left;
+}
+
+.row {
+  padding: var(--sp-12);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-12);
+}
+
+.icon {
+  flex: none;
+  width: var(--tile-lg);
+  height: var(--tile-lg);
+  border-radius: var(--radius-tile);
+  background: var(--accent-tint-2);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+}
+
+.rowText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.name {
+  font-size: var(--fs-16);
+  font-weight: 600;
+}
+
+.meta {
+  color: var(--text-2);
+  font-size: var(--fs-13);
+}
+
+.card {
+  padding: var(--sp-14);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-8);
+}
+
+.exercise {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-12);
+}
+
+.set {
+  display: grid;
+  grid-template-columns: 24px 1fr 1fr var(--tap);
+  align-items: center;
+  gap: var(--sp-8);
+  font-size: var(--fs-15);
+  font-weight: 600;
+  text-align: center;
+}
+
+.number {
+  color: var(--text-2);
+}
+
+.field {
+  padding: var(--sp-10) 0;
+  border-radius: var(--radius-field);
+  background: var(--surface-2);
+}
+
+.check {
+  height: 100%;
+  border-radius: var(--radius-field);
+  background: var(--surface-2);
+  color: var(--text-off);
+  display: grid;
+  place-items: center;
+}
+
+.set[data-done='true'] .check {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.rest {
+  color: var(--accent);
+  font-size: var(--fs-14);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-6);
+}
+
+.chart {
+  width: 100%;
+  display: block;
+}
+
+.area {
+  fill: var(--accent-area);
+}
+
+.line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.point {
+  fill: var(--accent);
+}
+
+.awards {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.awards > * {
+  min-width: 0;
+}
+
+.big {
+  width: 144px;
+  height: 144px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-tint-2);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+}
+
+@keyframes tour-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Small phones: everything a little tighter, so no page has to scroll. */
+@media (max-height: 700px) {
+  .picture {
+    min-height: 0;
+    gap: var(--sp-6);
+  }
+
+  .page {
+    padding-block: 0;
+  }
+
+  .row {
+    padding: var(--sp-8) var(--sp-12);
+  }
+
+  .card {
+    padding: var(--sp-10) var(--sp-14);
+    gap: var(--sp-6);
+  }
+
+  .field {
+    padding: var(--sp-6) 0;
+  }
+
+  .awards > * {
+    max-height: 160px;
+  }
+
+  .title {
+    margin-top: var(--sp-8);
+    font-size: var(--fs-28);
+  }
+
+  .text {
+    min-height: 0;
+    padding-bottom: var(--sp-12);
+    font-size: var(--fs-14);
+  }
+}

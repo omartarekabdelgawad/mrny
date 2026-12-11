@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { keepStorage } from '../data/services/environment';
+import { isFirstTime } from '../domain/settings';
 import { playRestOver } from '../data/services/sound';
 import { keepScreenOn } from '../data/services/wakeLock';
 import { useRepositories } from './RepositoriesContext';
@@ -26,14 +27,22 @@ export function useAppViewModel() {
   const [phase, setPhase] = useState<'loading' | 'ready' | 'failed'>('loading');
   const swipe = useTabSwipe(pathname, phase === 'ready');
   const [showIntro, setShowIntro] = useState(true);
+  const [firstTime, setFirstTime] = useState(false);
 
   // Start-up: open the database and return to a workout that was still running.
   useEffect(() => {
     let cancelled = false;
     void keepStorage();
-    repos.sessions.getActive().then(
-      (active) => {
+    const opening = Promise.all([
+      repos.sessions.getActive(),
+      repos.settings.get(),
+      repos.templates.getAll(),
+      repos.sessions.count(),
+    ]);
+    opening.then(
+      ([active, stored, days, workouts]) => {
         if (cancelled) return;
+        setFirstTime(isFirstTime(stored, days.length, workouts));
         if (active) {
           // In the middle of a workout every second counts, so skip the opening animation.
           setShowIntro(false);
@@ -73,8 +82,13 @@ export function useAppViewModel() {
   }, [restEndsAt]);
 
   return {
-    /** Once, on the start page, after the opening animation. */
-    asksNickname: phase === 'ready' && !showIntro && pathname === '/' && settings !== undefined && settings.nickname === undefined,
+    showsTour: firstTime && !showIntro,
+    closeTour: (readDataWarning: boolean) => {
+      setFirstTime(false);
+      void repos.settings.markTourSeen(readDataWarning);
+    },
+    /** Once, on the start page, after the opening animation and the tour. */
+    asksNickname: phase === 'ready' && !showIntro && !firstTime && pathname === '/' && settings !== undefined && settings.nickname === undefined,
     saveNickname: (nickname: string) => void repos.settings.setNickname(nickname),
     showIntro,
     finishIntro: () => setShowIntro(false),

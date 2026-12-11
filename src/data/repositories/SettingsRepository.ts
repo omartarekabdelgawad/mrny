@@ -34,6 +34,11 @@ export class SettingsRepository {
     return this.change((settings) => ({ ...settings, warningSeen: true }));
   }
 
+  /** The last page of the tour says the same as the warning about the data, so one of them is enough. */
+  markTourSeen(readDataWarning: boolean): Promise<void> {
+    return this.change((settings) => ({ ...settings, tourSeen: true, warningSeen: settings.warningSeen || readDataWarning }));
+  }
+
   private async change(edit: (settings: Settings) => Settings): Promise<void> {
     await this.db.transaction('rw', this.db.settings, async () => {
       await this.db.settings.put(edit(await this.get()));

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { formatChange, formatClock, formatDuration, formatSet } from './format';
 import { adjustRest, restState, startRest } from './restTimer';
-import { changeWeeklyGoal, defaultSettings } from './settings';
+import { changeWeeklyGoal, defaultSettings, isFirstTime } from './settings';
 import { applyDiff, diffTemplate } from './templateDiff';
 
 describe('rest timer', () => {
@@ -37,6 +37,16 @@ it('starts a new weekly goal in the current week', () => {
     { fromWeek: '2026-11-28', goal: 4 },
     { fromWeek: '2026-12-05', goal: 3 },
   ]);
+});
+
+it('shows the tour only to someone new', () => {
+  const settings = defaultSettings(0);
+  expect(isFirstTime(settings, 0, 0)).toBe(true);
+  expect(isFirstTime({ ...settings, tourSeen: true }, 0, 0)).toBe(false);
+  // Someone who used MRNY before the tour existed.
+  expect(isFirstTime({ ...settings, nickname: '' }, 0, 0)).toBe(false);
+  expect(isFirstTime(settings, 2, 0)).toBe(false);
+  expect(isFirstTime(settings, 0, 1)).toBe(false);
 });
 
 it('formats numbers for display', () => {

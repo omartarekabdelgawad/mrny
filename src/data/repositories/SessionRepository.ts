@@ -50,6 +50,10 @@ export class SessionRepository {
     return (await this.db.sessions.where('status').equals('active').first()) ?? null;
   }
 
+  count(): Promise<number> {
+    return this.db.sessions.count();
+  }
+
   /** Past workouts that were started but not saved yet. */
   async getDrafts(): Promise<WorkoutSession[]> {
     return this.db.sessions.where('status').equals('draft').sortBy('startedAt');

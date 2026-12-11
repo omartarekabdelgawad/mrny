@@ -24,6 +24,7 @@ import { SettingsView } from './features/settings/SettingsView';
 import { DayEditorView } from './features/templates/DayEditorView';
 import { DaysView } from './features/templates/DaysView';
 import { NicknameSheet } from './features/welcome/NicknameSheet';
+import { Tour } from './features/welcome/Tour';
 import { ActiveWorkoutView } from './features/workout/ActiveWorkoutView';
 import { SummaryView } from './features/workout/SummaryView';
 
@@ -77,6 +78,7 @@ function Screens() {
         )}
       </div>
       {showTabs && <TabBar ref={swipe.bar} active={tab} />}
+      {vm.showsTour && <Tour onClose={vm.closeTour} />}
       {vm.asksNickname && (
         <NicknameSheet first nickname="" onSave={vm.saveNickname} onClose={() => vm.saveNickname('')} />
       )}

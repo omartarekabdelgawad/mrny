@@ -107,6 +107,7 @@ const settings: Shape<Settings> = {
   lastBackupAt: optional(amount),
   mohanadIncrease: optional(flag),
   nickname: optional(text),
+  tourSeen: optional(flag),
   schemaVersion: amount,
   warningSeen: flag,
 };

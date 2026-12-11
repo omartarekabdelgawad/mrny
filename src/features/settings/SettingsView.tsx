@@ -7,6 +7,7 @@ import { Pressable } from '../../components/Pressable';
 import { Screen, ScreenTitle, SectionLabel, TopBar } from '../../components/Screen';
 import { Sheet } from '../../components/Sheet';
 import { NicknameSheet } from '../welcome/NicknameSheet';
+import { Tour } from '../welcome/Tour';
 import styles from './Settings.module.css';
 import { useSettingsViewModel } from './useSettingsViewModel';
 
@@ -81,11 +82,13 @@ export function SettingsView() {
         <Row label="Version">
           <span className={styles.value}>{vm.version}</span>
         </Row>
+        <ActionRow icon="dumbbell" label="How MRNY works" detail="The short tour" onClick={vm.openTour} />
       </ListCard>
       <div className={styles.logo}>
         <Logo small />
       </div>
 
+      {vm.showsTour && <Tour onClose={vm.closeTour} />}
       {vm.editingName && <NicknameSheet nickname={vm.nickname} onSave={vm.saveName} onClose={vm.closeName} />}
       {vm.pending && (
         <Sheet title="Restore this backup?" onClose={vm.cancelImport}>

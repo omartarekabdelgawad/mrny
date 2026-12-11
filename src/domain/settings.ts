@@ -15,6 +15,10 @@ export function defaultSettings(now: number): Settings {
   };
 }
 
+/** Nothing was asked, made or logged yet. People who already use MRNY don't need the tour after an update. */
+export const isFirstTime = (settings: Settings, days: number, workouts: number): boolean =>
+  !settings.tourSeen && settings.nickname === undefined && days === 0 && workouts === 0;
+
 export function clampRest(seconds: number): number {
   return Math.min(600, Math.max(REST_STEP_SECONDS, seconds));
 }

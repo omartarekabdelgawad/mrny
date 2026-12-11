@@ -118,6 +118,8 @@ export interface Settings {
   weeklyGoal: number;
   weeklyGoalHistory: WeeklyGoalChange[];
   lastBackupAt?: number;
+  /** The tour was shown, or skipped. */
+  tourSeen?: boolean;
   /** Empty = skipped. Missing = not asked yet. */
   nickname?: string;
   /** Raise one more set every workout, see `mohanadIncrease`. Missing = off. */
