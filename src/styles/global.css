@@ -6,14 +6,13 @@
 
 html {
   background: var(--bg);
-  /* No rubber-band scrolling, like a native app */
-  overscroll-behavior: none;
+  /* Keeps the soft pull at the top and bottom, but without pull-to-refresh */
+  overscroll-behavior: contain;
   -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
-  overscroll-behavior: none;
   color: var(--text);
   font-family: var(--font-body);
   font-size: var(--fs-15);

@@ -325,6 +325,15 @@ A session *copies* the exercise list of its workout day. Changing the day later 
 
 ---
 
+## Update 1.3.1: soft pull at the ends
+
+**Changed:** one rule in `src/styles/global.css`. Scrolling past the top or bottom now stretches and springs back.
+
+- **`overscroll-behavior`** says what happens at the end of a scroll area. `none` stops hard. `contain` keeps the phone's own bounce, but the pull can't trigger anything else, like pull-to-refresh.
+- *Why not build the effect myself?* iOS already does it, follows the finger exactly, and needs no JavaScript.
+
+---
+
 ## Phase 7: portfolio
 
 **Built:** the README, this document and version 1.0.0.
