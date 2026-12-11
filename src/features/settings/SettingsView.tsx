@@ -6,6 +6,7 @@ import { Logo } from '../../components/Logo';
 import { Pressable } from '../../components/Pressable';
 import { Screen, ScreenTitle, SectionLabel, TopBar } from '../../components/Screen';
 import { Sheet } from '../../components/Sheet';
+import { NicknameSheet } from '../welcome/NicknameSheet';
 import styles from './Settings.module.css';
 import { useSettingsViewModel } from './useSettingsViewModel';
 
@@ -18,6 +19,17 @@ export function SettingsView() {
     <Screen>
       <TopBar onBack={vm.goBack} />
       <ScreenTitle small>Settings</ScreenTitle>
+
+      <SectionLabel>You</SectionLabel>
+      <ListCard>
+        <Pressable className={styles.row} onClick={vm.editName}>
+          <span>Nickname</span>
+          <span className={styles.link}>
+            {vm.nickname || 'Add'}
+            <LineIcon name="right" size={18} strokeWidth={2.4} className={styles.chevron} />
+          </span>
+        </Pressable>
+      </ListCard>
 
       <SectionLabel>Workout</SectionLabel>
       <ListCard>
@@ -74,6 +86,7 @@ export function SettingsView() {
         <Logo small />
       </div>
 
+      {vm.editingName && <NicknameSheet nickname={vm.nickname} onSave={vm.saveName} onClose={vm.closeName} />}
       {vm.pending && (
         <Sheet title="Restore this backup?" onClose={vm.cancelImport}>
           <p className={styles.text}>Backup from {vm.pending.date}, with:</p>

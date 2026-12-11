@@ -1,0 +1,19 @@
+.body {
+  display: block;
+}
+
+.dim {
+  fill: var(--icon-plate);
+}
+
+.lit {
+  fill: var(--accent);
+}
+
+.pulse {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

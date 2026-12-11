@@ -1,0 +1,76 @@
+.hint {
+  color: var(--text-2);
+  font-size: var(--fs-14);
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+}
+
+.figure {
+  width: 100%;
+  display: block;
+}
+
+.figure path[data-muscle] {
+  cursor: pointer;
+}
+
+.line {
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: 0.35;
+  pointer-events: none;
+}
+
+.line circle {
+  fill: var(--text-2);
+  stroke: none;
+}
+
+.line[data-on='true'] {
+  stroke: var(--text);
+}
+
+.line[data-on='true'] circle {
+  fill: var(--text);
+}
+
+/* The pill is 34px high; the invisible border makes the tap area 44px. */
+.label {
+  position: absolute;
+  min-height: var(--tap);
+  margin-top: calc(var(--tap) / -2);
+  padding: 0 var(--sp-12);
+  border: solid transparent;
+  border-width: 5px 0;
+  border-radius: var(--radius-card);
+  background: var(--surface-2) padding-box;
+  color: var(--text-soft);
+  font-size: var(--fs-13);
+  font-weight: 600;
+}
+
+.label[aria-pressed='true'] {
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.footer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-12);
+}
+
+.preview {
+  width: var(--tile-xl);
+  height: var(--tile-xl);
+  border-radius: var(--radius-tile);
+  background: var(--accent-tint-2);
+  display: grid;
+  place-items: center;
+}

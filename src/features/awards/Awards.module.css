@@ -245,3 +245,11 @@
     transform: translate(0, 0) rotate(0);
   }
 }
+
+.praise {
+  margin-top: var(--sp-12);
+  color: var(--accent);
+  font-size: var(--fs-20);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}

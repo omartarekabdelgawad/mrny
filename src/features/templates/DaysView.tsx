@@ -1,5 +1,6 @@
 import { Button, IconButton } from '../../components/Button';
 import { EmptyState, ListCard } from '../../components/Card';
+import { DayIcon } from '../../components/DayIcon';
 import { Pressable } from '../../components/Pressable';
 import { Screen, ScreenTitle, TopBar } from '../../components/Screen';
 import { ConfirmSheet } from '../../components/Sheet';
@@ -30,8 +31,13 @@ export function DaysView() {
           {vm.days?.map((day) => (
             <div key={day.id} className={styles.day}>
               <Pressable className={styles.open} onClick={() => vm.edit(day.id)} aria-label={`Edit ${day.name}`}>
-                <span className={styles.name}>{day.name}</span>
-                <span className={styles.meta}>{day.meta}</span>
+                <span className={styles.dayIcon}>
+                  <DayIcon icon={day.icon} />
+                </span>
+                <span className={styles.dayText}>
+                  <span className={styles.name}>{day.name}</span>
+                  <span className={styles.meta}>{day.meta}</span>
+                </span>
               </Pressable>
               <IconButton icon="trash" variant="plain" label={`Delete ${day.name}`} onClick={() => vm.askDelete(day.id)} />
             </div>

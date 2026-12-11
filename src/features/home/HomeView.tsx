@@ -1,5 +1,6 @@
 import { Button } from '../../components/Button';
 import { EmptyState } from '../../components/Card';
+import { DayIcon } from '../../components/DayIcon';
 import { LineIcon } from '../../components/LineIcon';
 import { Pressable, PressableLink } from '../../components/Pressable';
 import { Screen, ScreenTitle, SectionTitle } from '../../components/Screen';
@@ -21,7 +22,7 @@ export function HomeView() {
           </PressableLink>
         }
       >
-        Workout
+        MRNY
       </ScreenTitle>
 
       {vm.resume && (
@@ -99,7 +100,7 @@ export function HomeView() {
         <article key={card.id} className={styles.card}>
           <div className={styles.cardTop}>
             <span className={styles.cardIcon}>
-              <LineIcon name="dumbbell" size={26} />
+              <DayIcon icon={card.icon} />
             </span>
             <Pressable
               className={styles.play}

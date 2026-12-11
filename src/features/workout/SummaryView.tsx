@@ -17,7 +17,7 @@ export function SummaryView() {
         <span className={styles.circle}>
           <LineIcon name="check" size={38} strokeWidth={3} />
         </span>
-        <h1 className={styles.title}>Workout complete</h1>
+        <h1 className={styles.title}>{vm.title}</h1>
         <p className={styles.subtitle}>{vm.subtitle}</p>
       </header>
 

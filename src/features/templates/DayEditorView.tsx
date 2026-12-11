@@ -1,5 +1,6 @@
 import { Button } from '../../components/Button';
 import { EmptyState, ListCard } from '../../components/Card';
+import { DayIcon } from '../../components/DayIcon';
 import { ExerciseRow } from '../../components/Exercise';
 import { TextField } from '../../components/Field';
 import { LineIcon } from '../../components/LineIcon';
@@ -7,7 +8,9 @@ import { Pressable } from '../../components/Pressable';
 import { FormBar, Screen, SectionLabel } from '../../components/Screen';
 import { ConfirmSheet } from '../../components/Sheet';
 import { ExercisePicker } from '../exercises/ExercisePicker';
+import { DayIconPicker } from './DayIconPicker';
 import styles from './Days.module.css';
+import { IconMaker } from './IconMaker';
 import { useDayEditorViewModel } from './useDayEditorViewModel';
 
 export function DayEditorView() {
@@ -18,6 +21,17 @@ export function DayEditorView() {
     <Screen tabs={false}>
       <FormBar title={vm.title} onCancel={vm.cancel} onSave={() => void vm.save()} canSave={vm.canSave} />
       <TextField label="Name" value={vm.name} onChange={vm.setName} placeholder="Chest & Triceps" maxLength={40} />
+
+      <Pressable className={styles.iconRow} onClick={vm.icon.openPicker} aria-label={`Change icon, now ${vm.icon.text}`}>
+        <span className={styles.dayIcon}>
+          <DayIcon icon={vm.icon.current} />
+        </span>
+        <span className={styles.automaticText}>
+          <span className={styles.iconTitle}>Icon</span>
+          <span className={styles.meta}>{vm.icon.text}</span>
+        </span>
+        <LineIcon name="right" size={18} strokeWidth={2.4} />
+      </Pressable>
 
       <SectionLabel trailing={vm.exercises.length || undefined}>Exercises</SectionLabel>
       {vm.exercises.length === 0 ? (
@@ -63,6 +77,19 @@ export function DayEditorView() {
         Add exercises
       </Button>
 
+      {vm.dialog === 'icon' && (
+        <DayIconPicker
+          selected={vm.icon.chosen}
+          automatic={vm.icon.automatic}
+          own={vm.icon.own}
+          onChoose={vm.icon.choose}
+          onMake={vm.icon.openMaker}
+          onClose={vm.closeDialog}
+        />
+      )}
+      {vm.dialog === 'maker' && (
+        <IconMaker start={vm.icon.start} onSave={vm.icon.choose} onClose={vm.icon.openPicker} />
+      )}
       {vm.dialog === 'picker' && (
         <ExercisePicker mode="many" exclude={vm.exerciseIds} onPick={vm.addExercises} onClose={vm.closeDialog} />
       )}

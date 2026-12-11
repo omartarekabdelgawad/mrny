@@ -64,13 +64,18 @@ it('remembers the plate and corrects the open sets, but not the ones I changed',
   expect((await card(id)).weights).toEqual([35, 40, 40, 50]);
 });
 
-it('keeps the plate and the option in a backup', async () => {
+it('keeps the plate, the option, the nickname and my own icon in a backup', async () => {
   await repos.settings.setMohanadIncrease(true);
   const id = await repos.sessions.start({ name: 'A', exerciseIds: [PEC] });
   await repos.sessions.setPlate((await card(id)).entryId, 7.5);
+  await repos.settings.setNickname(' Sam ');
+  const icon = { muscles: ['chest', 'calves'], view: 'front' } as const;
+  const dayId = await repos.templates.create({ name: 'Mix', exerciseIds: [PEC], icon });
   const result = parseBackup(JSON.stringify(createBackup(await repos.backup.readAll(), Date.now())));
   if (!result.ok) throw new Error(result.error);
   await repos.backup.replaceAll(result.backup.data);
   expect((await repos.exercises.get(PEC))?.plateKg).toBe(7.5);
   expect((await repos.settings.get()).mohanadIncrease).toBe(true);
+  expect((await repos.settings.get()).nickname).toBe('Sam');
+  expect((await repos.templates.get(dayId))?.icon).toEqual(icon);
 });

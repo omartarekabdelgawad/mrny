@@ -39,6 +39,7 @@ export function AwardUnlockedView() {
         </div>
         <span className={styles.kicker}>Award unlocked</span>
         <h1 className={styles.title}>{vm.name}</h1>
+        <p className={styles.praise}>{vm.praise}</p>
         <p className={styles.message}>{vm.message}</p>
         <p className={styles.earnedOn}>{vm.earned}</p>
       </div>

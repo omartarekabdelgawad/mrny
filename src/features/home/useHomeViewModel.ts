@@ -5,10 +5,12 @@ import { useNavigate } from 'react-router';
 import { useRepositories } from '../../app/RepositoriesContext';
 import { useNow } from '../../app/useNow';
 import { isInstalled } from '../../data/services/environment';
+import { dayIconOf } from '../../domain/dayIcon';
 import { formatClock, formatDay, plural } from '../../domain/format';
 import { sessionsInWeek } from '../../domain/stats';
 import { computeStreak } from '../../domain/streak';
 import { dayKey, WEEKDAYS, weekStart } from '../../domain/weeks';
+import type { DayIconChoice } from '../../models/dayIcons';
 import { EMPTY_WORKOUT } from '../workout/useActiveWorkoutViewModel';
 
 const CHIPS = 3;
@@ -17,6 +19,7 @@ export interface DayCard {
   id: string;
   name: string;
   meta: string;
+  icon: DayIconChoice;
   chips: string[];
 }
 
@@ -52,6 +55,7 @@ export function useHomeViewModel() {
   const streak = computeStreak(history.map((item) => item.session.startedAt), settings.weeklyGoalHistory, now).current;
 
   const names = new Map(exercises.map((exercise) => [exercise.id, exercise.name]));
+  const groups = new Map(exercises.map((exercise) => [exercise.id, exercise.muscleGroup]));
   const cards: DayCard[] = templates.map((template) => {
     const last = history.findLast((item) => item.session.templateId === template.id);
     const exerciseNames = template.exerciseIds.map((id) => names.get(id) ?? '');
@@ -60,6 +64,7 @@ export function useHomeViewModel() {
       id: template.id,
       name: template.name,
       meta: `${plural(exerciseNames.length, 'exercise')} · ${last ? `Last done ${formatDay(last.session.startedAt, now)}` : 'Not done yet'}`,
+      icon: dayIconOf(template, (id) => groups.get(id)),
       chips: [...exerciseNames.slice(0, CHIPS), ...(extra > 0 ? [`+${extra}`] : [])],
     };
   });
@@ -76,7 +81,8 @@ export function useHomeViewModel() {
     cards,
     resume: active ? { name: active.name, clock: formatClock(now - active.startedAt) } : null,
     showInstallHint: !installed,
-    showDataWarning: installed && !settings.warningSeen,
+    /** After the question for a nickname, so there is only one sheet at a time. */
+    showDataWarning: installed && !settings.warningSeen && settings.nickname !== undefined,
     dismissDataWarning: () => void repos.settings.markWarningSeen(),
     startDay: (id: string) => {
       const template = templates.find((item) => item.id === id);

@@ -23,6 +23,7 @@
   letter-spacing: var(--track-title);
   line-height: 1;
   text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
 .subtitle {

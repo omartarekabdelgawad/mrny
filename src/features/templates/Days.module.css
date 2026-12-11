@@ -10,8 +10,8 @@
   min-height: var(--row);
   padding: var(--sp-12) var(--sp-16);
   display: flex;
-  flex-direction: column;
-  gap: var(--sp-4);
+  align-items: center;
+  gap: var(--sp-12);
 }
 
 .name {
@@ -52,4 +52,97 @@
 
 .control:disabled {
   color: var(--text-off);
+}
+
+.dayIcon {
+  flex: none;
+  width: var(--tile-md);
+  height: var(--tile-md);
+  border-radius: var(--radius-tile);
+  background: var(--accent-tint-2);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+}
+
+.dayText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.iconRow,
+.automatic {
+  width: 100%;
+  padding: var(--sp-10) var(--sp-14);
+  border-radius: var(--radius-card-sm);
+  background: var(--card);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-12);
+}
+
+.automatic {
+  background: var(--surface-2);
+}
+
+.automaticText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.iconTitle {
+  color: var(--text);
+  font-size: var(--fs-16);
+  font-weight: 600;
+}
+
+.iconSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-10);
+}
+
+.iconGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-8);
+}
+
+.iconOption {
+  padding: var(--sp-10) var(--sp-4);
+  border-radius: var(--radius-tile);
+  background: var(--surface-2);
+  color: var(--accent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-6);
+}
+
+.iconOption > span {
+  color: var(--text-soft);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  text-align: center;
+}
+
+.iconOption[aria-pressed='true'],
+.automatic[aria-pressed='true'] {
+  background: var(--accent-tint-2);
+  box-shadow: var(--accent-outline);
+}
+
+.makeIcon {
+  flex: none;
+  width: var(--tile-md);
+  height: var(--tile-md);
+  display: grid;
+  place-items: center;
 }

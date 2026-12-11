@@ -1,3 +1,4 @@
+import type { DayIconChoice } from './dayIcons';
 import type { Grip } from './grips';
 import type { MachineIconId } from './machineIcons';
 
@@ -52,6 +53,8 @@ export interface WorkoutTemplate {
   id: string;
   name: string;
   exerciseIds: string[];
+  /** The icon I chose. Missing = automatic, see `guessDayIcon`. */
+  icon?: DayIconChoice;
   createdAt: number;
   updatedAt: number;
 }
@@ -115,6 +118,8 @@ export interface Settings {
   weeklyGoal: number;
   weeklyGoalHistory: WeeklyGoalChange[];
   lastBackupAt?: number;
+  /** Empty = skipped. Missing = not asked yet. */
+  nickname?: string;
   /** Raise one more set every workout, see `mohanadIncrease`. Missing = off. */
   mohanadIncrease?: boolean;
   schemaVersion: number;

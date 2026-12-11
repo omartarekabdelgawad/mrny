@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { useLocation, type Location } from 'react-router';
+import { useLocation, useNavigationType, type Location } from 'react-router';
 
 /** Pass this as `state` to change pages at once, for example while the app is still opening. */
 export const NO_TRANSITION = { noTransition: true };
@@ -13,6 +13,7 @@ export const NO_TRANSITION = { noTransition: true };
  */
 export function usePageTransition(): Location {
   const location = useLocation();
+  const isBack = useNavigationType() === 'POP';
   const [shown, setShown] = useState(location);
   const swiped = useRef(false);
 
@@ -28,7 +29,8 @@ export function usePageTransition(): Location {
   const samePage = shown.pathname === location.pathname;
   useLayoutEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const skip = (location.state as Partial<typeof NO_TRANSITION> | null)?.noTransition;
+    // The state stays in the history, but it was only meant for the way there.
+    const skip = !isBack && (location.state as Partial<typeof NO_TRANSITION> | null)?.noTransition;
     if (samePage || reduced || skip || swiped.current || !('startViewTransition' in document)) {
       swiped.current = false;
       setShown(location);

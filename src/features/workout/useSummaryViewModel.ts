@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router';
 import { useRepositories } from '../../app/RepositoriesContext';
 import { formatClock, formatDay, formatNumber } from '../../domain/format';
 import { hasGripChoice } from '../../domain/grips';
+import { praiseWorkout } from '../../domain/praise';
 import { maxWeight } from '../../domain/sets';
 import { sessionStats } from '../../domain/stats';
 import { applyDiff, diffTemplate } from '../../domain/templateDiff';
@@ -14,11 +15,15 @@ export function useSummaryViewModel() {
   const navigate = useNavigate();
   const [kept, setKept] = useState(false);
   const data = useLiveQuery(async () => {
-    const [history, exercises] = await Promise.all([repos.sessions.getHistory(), repos.exercises.getAll()]);
+    const [history, exercises, { nickname }] = await Promise.all([
+      repos.sessions.getHistory(),
+      repos.exercises.getAll(),
+      repos.settings.get(),
+    ]);
     const detail = history.find((item) => item.session.id === id) ?? null;
     const templateId = detail?.session.templateId;
     const template = templateId ? await repos.templates.get(templateId) : null;
-    return { history, exercises, detail, template };
+    return { history, exercises, detail, template, nickname };
   }, [repos, id]);
 
   const missing = data?.detail === null;
@@ -27,7 +32,7 @@ export function useSummaryViewModel() {
   }, [missing, navigate]);
 
   if (!data?.detail) return null;
-  const { detail, history, exercises, template } = data;
+  const { detail, history, exercises, template, nickname } = data;
   const { session } = detail;
   const stats = sessionStats(detail);
 
@@ -52,6 +57,7 @@ export function useSummaryViewModel() {
   const diff = template && diffTemplate(template.exerciseIds, detail.exercises.map((item) => item.entry.exerciseId));
 
   return {
+    title: praiseWorkout(session.id, prs.length, nickname),
     subtitle: `${session.name} · ${formatDay(session.startedAt, Date.now())}`,
     stats: [
       { label: 'Duration', value: formatClock(stats.durationMs) },

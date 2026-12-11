@@ -1,3 +1,4 @@
+import { cleanNickname } from '../../domain/praise';
 import { changeWeeklyGoal, clampRest, defaultSettings } from '../../domain/settings';
 import type { Settings } from '../../models/types';
 import type { MrnyDb } from '../db';
@@ -19,6 +20,10 @@ export class SettingsRepository {
 
   setMohanadIncrease(on: boolean): Promise<void> {
     return this.change((settings) => ({ ...settings, mohanadIncrease: on }));
+  }
+
+  setNickname(nickname: string): Promise<void> {
+    return this.change((settings) => ({ ...settings, nickname: cleanNickname(nickname) }));
   }
 
   markBackedUp(at: number): Promise<void> {

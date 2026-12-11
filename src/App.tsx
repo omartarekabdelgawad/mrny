@@ -1,7 +1,8 @@
 import { domMax, LazyMotion, MotionConfig } from 'motion/react';
-import { HashRouter, Navigate, Route, Routes } from 'react-router';
+import { HashRouter, Navigate, Route, Routes, type Location } from 'react-router';
 import styles from './App.module.css';
 import { RepositoriesContext } from './app/RepositoriesContext';
+import { isTabPage } from './app/tabs';
 import { useAppViewModel } from './app/useAppViewModel';
 import { Background } from './components/Background';
 import { ErrorScreen } from './components/ErrorScreen';
@@ -22,6 +23,7 @@ import { ProgressView } from './features/progress/ProgressView';
 import { SettingsView } from './features/settings/SettingsView';
 import { DayEditorView } from './features/templates/DayEditorView';
 import { DaysView } from './features/templates/DaysView';
+import { NicknameSheet } from './features/welcome/NicknameSheet';
 import { ActiveWorkoutView } from './features/workout/ActiveWorkoutView';
 import { SummaryView } from './features/workout/SummaryView';
 
@@ -43,7 +45,7 @@ export function App({ repositories }: { repositories: Repositories }) {
 }
 
 function Screens() {
-  const { phase, location, tab, showTabs, showIntro, finishIntro } = useAppViewModel();
+  const { phase, location, swipe, tab, showTabs, showIntro, finishIntro, ...vm } = useAppViewModel();
 
   if (phase !== 'ready') {
     return (
@@ -57,28 +59,53 @@ function Screens() {
   return (
     <>
       <Background />
-      <Routes location={location}>
-        <Route path="/" element={<HomeView />} />
-        <Route path="/days" element={<DaysView />} />
-        <Route path="/days/new" element={<DayEditorView key="new" />} />
-        <Route path="/days/:id" element={<DayEditorView />} />
-        <Route path="/workout" element={<ActiveWorkoutView />} />
-        <Route path="/unlocked/:id" element={<AwardUnlockedView />} />
-        <Route path="/summary/:id" element={<SummaryView />} />
-        <Route path="/awards" element={<AwardsView />} />
-        <Route path="/settings" element={<SettingsView />} />
-        <Route path="/history" element={<HistoryView />} />
-        <Route path="/history/:id" element={<SessionDetailView />} />
-        <Route path="/history/:id/edit" element={<SessionEditView />} />
-        <Route path="/progress" element={<ProgressView />} />
-        <Route path="/exercises" element={<ExerciseLibraryView />} />
-        <Route path="/exercises/new" element={<ExerciseFormView key="new" />} />
-        <Route path="/exercises/:id" element={<ExerciseProgressView />} />
-        <Route path="/exercises/:id/edit" element={<ExerciseFormView />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-      {showTabs && <TabBar active={tab} />}
+      <div ref={swipe.frame} className={styles.pages}>
+        {/* The key is the address of the tab. So the neighbour stays the same page when it becomes the current one. */}
+        <div key={isTabPage(location.pathname) ? location.pathname : 'page'}>
+          <Pages location={location} />
+        </div>
+        {swipe.neighbour && (
+          <div
+            key={swipe.neighbour.path}
+            className={styles.neighbour}
+            style={{ top: swipe.neighbour.top }}
+            data-side={swipe.neighbour.side}
+            inert
+          >
+            <Pages location={swipe.neighbour.path} />
+          </div>
+        )}
+      </div>
+      {showTabs && <TabBar ref={swipe.bar} active={tab} />}
+      {vm.asksNickname && (
+        <NicknameSheet first nickname="" onSave={vm.saveNickname} onClose={() => vm.saveNickname('')} />
+      )}
       {showIntro && <Intro onDone={finishIntro} />}
     </>
+  );
+}
+
+function Pages({ location }: { location: Location | string }) {
+  return (
+    <Routes location={location}>
+      <Route path="/" element={<HomeView />} />
+      <Route path="/days" element={<DaysView />} />
+      <Route path="/days/new" element={<DayEditorView key="new" />} />
+      <Route path="/days/:id" element={<DayEditorView />} />
+      <Route path="/workout" element={<ActiveWorkoutView />} />
+      <Route path="/unlocked/:id" element={<AwardUnlockedView />} />
+      <Route path="/summary/:id" element={<SummaryView />} />
+      <Route path="/awards" element={<AwardsView />} />
+      <Route path="/settings" element={<SettingsView />} />
+      <Route path="/history" element={<HistoryView />} />
+      <Route path="/history/:id" element={<SessionDetailView />} />
+      <Route path="/history/:id/edit" element={<SessionEditView />} />
+      <Route path="/progress" element={<ProgressView />} />
+      <Route path="/exercises" element={<ExerciseLibraryView />} />
+      <Route path="/exercises/new" element={<ExerciseFormView key="new" />} />
+      <Route path="/exercises/:id" element={<ExerciseProgressView />} />
+      <Route path="/exercises/:id/edit" element={<ExerciseFormView />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }

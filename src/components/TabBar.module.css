@@ -28,8 +28,13 @@
   width: calc((100% - 2 * var(--sp-6) - 3 * var(--sp-4)) / 4);
   border-radius: var(--radius-card-lg);
   background: var(--tabbar-active);
-  transform: translateX(calc(var(--tab) * (100% + var(--sp-4))));
+  transform: translateX(calc((var(--tab) + var(--swipe, 0)) * (100% + var(--sp-4))));
   transition: transform var(--time-medium) var(--ease-settle);
+}
+
+/* A finger moves it now, so it must not lag behind */
+.bar[data-swiping] .highlight {
+  transition: none;
 }
 
 .tab,

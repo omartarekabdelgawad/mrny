@@ -8,3 +8,17 @@
   gap: var(--sp-24);
   text-align: center;
 }
+
+/* Swiping between tabs: the neighbour waits beside the screen. `clip` hides it without making a scroll area. */
+.pages {
+  position: relative;
+  overflow-x: clip;
+}
+
+.neighbour {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: clip;
+}

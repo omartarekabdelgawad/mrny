@@ -1,3 +1,4 @@
+import { DAY_ICON_IDS, DAY_MUSCLES } from '../models/dayIcons';
 import { BUILT_IN_GRIPS, GRIP_ICON_IDS, type Grip } from '../models/grips';
 import { MACHINE_ICON_IDS } from '../models/machineIcons';
 import {
@@ -72,7 +73,9 @@ const exercise: Shape<Exercise> = {
   isCustom: flag,
   archived: flag,
 };
-const template: Shape<WorkoutTemplate> = { id, name: text, exerciseIds: listOf(id), createdAt: amount, updatedAt: amount };
+const ownIcon = shaped({ muscles: listOf(oneOf(DAY_MUSCLES)), view: oneOf(['front', 'back']) });
+const dayIcon: Check = (value) => oneOf(DAY_ICON_IDS)(value) || ownIcon(value);
+const template: Shape<WorkoutTemplate> = { id, name: text, exerciseIds: listOf(id), icon: optional(dayIcon), createdAt: amount, updatedAt: amount };
 const session: Shape<WorkoutSession> = {
   id,
   templateId: optional(id),
@@ -103,6 +106,7 @@ const settings: Shape<Settings> = {
   weeklyGoalHistory: listOf(shaped({ fromWeek: day, goal: amount })),
   lastBackupAt: optional(amount),
   mohanadIncrease: optional(flag),
+  nickname: optional(text),
   schemaVersion: amount,
   warningSeen: flag,
 };

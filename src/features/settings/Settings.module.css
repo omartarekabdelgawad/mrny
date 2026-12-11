@@ -13,6 +13,15 @@
   color: var(--text-2);
 }
 
+.link {
+  min-width: 0;
+  color: var(--text-2);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-6);
+  overflow-wrap: anywhere;
+}
+
 .stepper {
   display: flex;
   align-items: center;

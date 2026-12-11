@@ -5,9 +5,9 @@ import { keepStorage } from '../data/services/environment';
 import { playRestOver } from '../data/services/sound';
 import { keepScreenOn } from '../data/services/wakeLock';
 import { useRepositories } from './RepositoriesContext';
+import type { TabId } from './tabs';
 import { NO_TRANSITION, usePageTransition } from './usePageTransition';
-
-export type TabId = 'workout' | 'history' | 'progress' | 'exercises';
+import { useTabSwipe } from './useTabSwipe';
 
 const FULL_SCREEN = /^\/(workout|summary|unlocked)|^\/exercises\/(new|.+\/edit)$|^\/days\/.+|^\/history\/.+\/edit$/;
 
@@ -24,6 +24,7 @@ export function useAppViewModel() {
   const location = usePageTransition();
   const { pathname } = location;
   const [phase, setPhase] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const swipe = useTabSwipe(pathname, phase === 'ready');
   const [showIntro, setShowIntro] = useState(true);
 
   // Start-up: open the database and return to a workout that was still running.
@@ -54,6 +55,7 @@ export function useAppViewModel() {
     window.scrollTo(0, 0);
   }, [pathname]);
 
+  const settings = useLiveQuery(() => repos.settings.get(), [repos]);
   const active = useLiveQuery(() => repos.sessions.getActive(), [repos]);
   const isActive = Boolean(active);
   const restEndsAt = active?.rest?.endsAt;
@@ -71,11 +73,15 @@ export function useAppViewModel() {
   }, [restEndsAt]);
 
   return {
+    /** Once, on the start page, after the opening animation. */
+    asksNickname: phase === 'ready' && !showIntro && pathname === '/' && settings !== undefined && settings.nickname === undefined,
+    saveNickname: (nickname: string) => void repos.settings.setNickname(nickname),
     showIntro,
     finishIntro: () => setShowIntro(false),
     phase,
     /** The page to show. It can be one frame behind the address, see usePageTransition. */
     location,
+    swipe,
     tab: activeTab(pathname),
     showTabs: !FULL_SCREEN.test(pathname),
   };

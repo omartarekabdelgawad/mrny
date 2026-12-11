@@ -365,6 +365,46 @@ A session *copies* the exercise list of its workout day. Changing the day later 
 
 ---
 
+## Update 1.5.0: muscle icons, swiping between tabs, and a nickname
+
+**Built:** 39 icons for workout days, a guess that picks the right one, and a chooser in the day editor. The start page now says MRNY. Swiping left or right goes to the next tab. MRNY asks for a nickname once and uses it in its messages.
+
+| File | Job |
+|---|---|
+| `src/models/dayIcons.ts` | The list: every icon is a name plus the muscles it shows |
+| `src/components/DayIcon.tsx` | Draws the body and lights up those muscles |
+| `src/domain/dayIcon.ts` | Guesses the icon from the name, or from the exercises |
+| `src/features/templates/DayIconPicker.tsx` | The sheet to choose one |
+| `src/features/templates/IconMaker.tsx` | The whole body with a switch next to each muscle, to make my own icon |
+| `src/domain/praise.ts` | The personal messages: "Nice workout, Sam!" |
+| `src/features/welcome/NicknameSheet.tsx` | The question at the start, also used in Settings |
+| `src/app/swipe.ts` | The rules: is this a swipe, and is it enough to change the page? |
+| `src/app/useTabSwipe.ts` | Follows the finger and slides the two pages |
+| `src/app/tabs.ts` | The order of the tabs |
+
+**Concepts**
+
+- **One drawing, many icons:** there is only one body (front and back), and only its left half. `matrix(-1 0 0 1 48 0)` mirrors it. An icon is just a list of muscles, so a new split is one line of data and no new drawing.
+- **`viewBox` as a camera:** the same body is shown close up for the chest, from the waist down for legs, or as a whole. Only the visible window changes.
+- **`as const satisfies`:** TypeScript checks the list and still remembers every id. So `DayIconId` is made from the data, and a typo in an id doesn't compile.
+- **Automatic until I choose:** `iconId` is only stored when I pick an icon. Until then the guess follows the name, so old days got icons without changing the database.
+
+- **A custom icon is data, not a picture:** it stores the muscles and the side of the body, about 50 bytes. The same component draws it, so it is sharp at every size and fits in a backup.
+- **Union types:** `DayIconChoice` is an id from the list *or* my own icon. `typeof icon === 'string'` tells them apart, and TypeScript checks that both are handled.
+- **Asked, skipped or never asked:** `nickname` can be a name, empty (skipped) or missing (not asked yet). Only "missing" opens the question.
+- **The same message every time:** the line is chosen from the id of the workout, not at random. So it doesn't change when the page is drawn again, and a test can check it.
+- **Swipe or scroll?** The first 8 px decide. Only a finger that clearly moves sideways starts a swipe, then `preventDefault` stops the page from scrolling.
+- **Around React, on purpose:** for every movement, the position is written straight to the element. React only renders twice: when the neighbour appears and when it becomes the page.
+- **`key` keeps a page alive:** the neighbour and the later page have the same key, so React moves the same page over instead of building it again. That's why nothing blinks at the end.
+- **Who else needs the finger?** Sheets, text fields and rows that scroll sideways keep it. The outer 20 px belong to the "back" swipe of iOS.
+
+**Questions I might get**
+
+- *Why not emojis?* There is no emoji for a back or for triceps, and they look different on every phone. These icons use the colours of the app.
+- *Why not a swipe library?* Motion was already there for the spring. The rest is about 150 lines that I can explain.
+
+---
+
 ## Phase 7: portfolio
 
 **Built:** the README, this document and version 1.0.0.

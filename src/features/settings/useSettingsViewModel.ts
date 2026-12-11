@@ -16,6 +16,7 @@ export function useSettingsViewModel() {
   // Loaded ahead of time: iOS opens the share sheet only directly after a tap.
   const data = useLiveQuery(() => repos.backup.readAll(), [repos]);
   const [pending, setPending] = useState<Backup | null>(null);
+  const [editingName, setEditingName] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
   if (!data) return null;
@@ -31,6 +32,14 @@ export function useSettingsViewModel() {
     goal: String(settings.weeklyGoal),
     lowerGoal: () => void repos.settings.setWeeklyGoal(settings.weeklyGoal - 1),
     raiseGoal: () => void repos.settings.setWeeklyGoal(settings.weeklyGoal + 1),
+    nickname: settings.nickname ?? '',
+    editingName,
+    editName: () => setEditingName(true),
+    closeName: () => setEditingName(false),
+    saveName: (nickname: string) => {
+      void repos.settings.setNickname(nickname);
+      setEditingName(false);
+    },
     increase: settings.mohanadIncrease ?? false,
     toggleIncrease: () => void repos.settings.setMohanadIncrease(!settings.mohanadIncrease),
     lastBackup: settings.lastBackupAt ? `Last backup: ${formatDay(settings.lastBackupAt, now)}` : 'No backup yet',

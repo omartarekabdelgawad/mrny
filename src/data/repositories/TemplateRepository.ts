@@ -1,7 +1,7 @@
 import type { WorkoutTemplate } from '../../models/types';
 import type { MrnyDb } from '../db';
 
-export type TemplateInput = Pick<WorkoutTemplate, 'name' | 'exerciseIds'>;
+export type TemplateInput = Pick<WorkoutTemplate, 'name' | 'exerciseIds' | 'icon'>;
 
 export class TemplateRepository {
   constructor(private readonly db: MrnyDb) {}
