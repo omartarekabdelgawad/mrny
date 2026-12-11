@@ -10,11 +10,11 @@ import { dayKey, fromDayKey, weekStart } from '../../domain/weeks';
 /** Entries shown in the small body weight line. */
 const CHART_ENTRIES = 30;
 
-function weekLabel(monday: Date): string {
-  const sunday = addDays(monday, 6);
-  return isSameMonth(monday, sunday)
-    ? `${format(monday, 'd')} – ${format(sunday, 'd MMM')}`
-    : `${format(monday, 'd MMM')} – ${format(sunday, 'd MMM')}`;
+function weekLabel(firstDay: Date): string {
+  const lastDay = addDays(firstDay, 6);
+  return isSameMonth(firstDay, lastDay)
+    ? `${format(firstDay, 'd')} – ${format(lastDay, 'd MMM')}`
+    : `${format(firstDay, 'd MMM')} – ${format(lastDay, 'd MMM')}`;
 }
 
 export function useProgressViewModel() {
@@ -30,8 +30,8 @@ export function useProgressViewModel() {
 
   if (!data) return null;
   const { history, weights } = data;
-  const monday = addWeeks(weekStart(now), weekOffset);
-  const stats = weekStats(history, monday);
+  const firstDay = addWeeks(weekStart(now), weekOffset);
+  const stats = weekStats(history, firstDay);
   const mostSets = Math.max(1, ...stats.muscles.map((muscle) => muscle.sets));
 
   const { latest, monthChangeKg } = bodyWeightSummary(weights, now);
@@ -41,7 +41,7 @@ export function useProgressViewModel() {
   return {
     week: {
       title: weekOffset === 0 ? 'This week' : weekOffset === -1 ? 'Last week' : `${-weekOffset} weeks ago`,
-      dates: weekLabel(monday),
+      dates: weekLabel(firstDay),
       previous: () => setWeekOffset((offset) => offset - 1),
       next: weekOffset < 0 ? () => setWeekOffset((offset) => offset + 1) : undefined,
     },

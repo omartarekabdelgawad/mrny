@@ -184,7 +184,7 @@ A session *copies* the exercise list of its workout day. Changing the day later 
 
 **Rules**
 
-- The streak counts weeks (Monday to Sunday) in which you hit your goal. The current week can't break it before Sunday ends.
+- The streak counts weeks (Saturday to Friday since 1.4.0) in which you hit your goal. The current week can't break it before Friday ends.
 - Each goal is stored with the week it starts in. Changing your goal today doesn't change old weeks.
 - An earned award stays earned, even if you delete a workout.
 
@@ -331,6 +331,37 @@ A session *copies* the exercise list of its workout day. Changing the day later 
 
 - **`overscroll-behavior`** says what happens at the end of a scroll area. `none` stops hard. `contain` keeps the phone's own bounce, but the pull can't trigger anything else, like pull-to-refresh.
 - *Why not build the effect myself?* iOS already does it, follows the finger exactly, and needs no JavaScript.
+
+---
+
+## Update 1.4.0: Mohanad increase, plates, and weeks from Saturday
+
+**Built:** an option in Settings that plans higher weights for each new workout, and buttons that change the weight by one plate or half a plate.
+
+| File | Job |
+|---|---|
+| `src/domain/increase.ts` | The rule itself, and everything about plates. Pure functions, no database |
+| `src/data/repositories/SessionRepository.ts` | Uses the rule when a workout is built, and saves the plate of a machine (`setPlate`) |
+| `src/features/workout/PlateChooser.tsx` | The numbers to pick from |
+| `src/features/settings/` | The switch |
+| `src/domain/weeks.ts` | The week now starts on Saturday: one number, used by the home dots, calendar, goal, streak and stats |
+
+**The rule:** every workout, one more set gets the higher weight, starting with the last one. With 4 sets of 40 kg:
+40 40 40 **42.5** → 40 40 **42.5 42.5** → 40 **42.5 42.5 42.5** → **42.5 42.5 42.5 42.5** → and again from there.
+
+**Concepts**
+
+- **One step, three meanings:** `stepOf` gives the smallest jump: half a plate on a machine, 2 kg for dumbbells, 2.5 kg for a barbell. The rule and the buttons only know that step, so they work for all of them.
+- **No extra state:** the app doesn't store "I'm at step 2". It reads the step from the sets of last time, so it can never get out of sync, also when I change a weight myself.
+- **When the rule stays quiet:** it returns `null` for anything that doesn't fit, like a warm-up set or three different weights. Then last time is copied, as before. Cardio, body weight and the assisted pull-up never go up.
+- **Optional fields need no migration:** `plateKg` and `mohanadIncrease` can be missing. "Missing" already means "not asked yet" and "off", so old data and old backups still work.
+- **Old data in a new week:** goal changes are stored with the first day of their week, and that used to be a Monday. `goalForWeek` first looks up which Saturday week that day is in, so nothing has to be rewritten.
+- **Correcting a suggestion:** a new plate also changes the suggested weights. `setPlate` only touches open sets that still have the suggested number, so nothing I changed myself is overwritten.
+
+**Questions I might get**
+
+- *Why is the plate saved with the exercise and not with the grip?* The plates belong to the machine. Changing the handle doesn't change them.
+- *Why not raise the weight when I log a past workout?* That one already happened. A suggestion would make up numbers.
 
 ---
 

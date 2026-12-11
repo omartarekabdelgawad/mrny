@@ -6,6 +6,7 @@ import { ConfirmSheet, MenuSheet, Sheet, type MenuItem } from '../../components/
 import { ExercisePicker } from '../exercises/ExercisePicker';
 import { AddGripSheet } from '../grips/AddGripSheet';
 import { ExerciseCard } from './ExerciseCard';
+import { PlateChooser } from './PlateChooser';
 import type { SessionEditorModel } from './useSessionEditor';
 
 /** The exercise cards with their menus. Used by the live workout and by "edit a past workout". */
@@ -69,6 +70,13 @@ function EditorDialogs({ vm, extraMenuItems }: { vm: SessionEditorModel; extraMe
       return (
         <AddGripSheet exerciseId={card.exerciseId} onAdded={(gripId) => vm.gripAdded(entryId, gripId)} onClose={close} />
       );
+    case 'plate':
+      return card.plate ? (
+        <Sheet title={card.plate.title} onClose={close}>
+          <p>{card.plate.question}</p>
+          <PlateChooser plate={card.plate} onChoose={(kg) => void vm.setPlate(card, kg)} />
+        </Sheet>
+      ) : null;
     case 'note':
       return <NoteSheet name={card.name} note={card.note} onSave={(note) => vm.saveNote(entryId, note)} onClose={close} />;
     case 'swap':

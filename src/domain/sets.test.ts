@@ -60,10 +60,10 @@ describe('ticking a set', () => {
   });
 });
 
-it('steps weight by 2.5 kg and reps by 1, within limits', () => {
-  expect(stepWeight(40, 1)).toBe(42.5);
-  expect(stepWeight(1.25, -1)).toBe(0);
-  expect(stepWeight(null, 1)).toBe(2.5);
+it('steps weight by a plate and reps by 1, within limits', () => {
+  expect(stepWeight(40, 2.5)).toBe(42.5);
+  expect(stepWeight(1.25, -5)).toBe(0);
+  expect(stepWeight(null, 3.5)).toBe(3.5);
   expect(stepReps(null, -1, false)).toBe(11);
   expect(stepReps(null, 1, true)).toBe(1);
   expect(stepReps(1, -1, false)).toBe(1);

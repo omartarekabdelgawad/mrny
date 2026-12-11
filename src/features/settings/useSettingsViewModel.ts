@@ -31,6 +31,8 @@ export function useSettingsViewModel() {
     goal: String(settings.weeklyGoal),
     lowerGoal: () => void repos.settings.setWeeklyGoal(settings.weeklyGoal - 1),
     raiseGoal: () => void repos.settings.setWeeklyGoal(settings.weeklyGoal + 1),
+    increase: settings.mohanadIncrease ?? false,
+    toggleIncrease: () => void repos.settings.setMohanadIncrease(!settings.mohanadIncrease),
     lastBackup: settings.lastBackupAt ? `Last backup: ${formatDay(settings.lastBackupAt, now)}` : 'No backup yet',
 
     exportBackup: async () => {

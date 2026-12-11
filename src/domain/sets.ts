@@ -3,7 +3,6 @@ import type { SetEntry } from '../models/types';
 export const EMPTY_SET_COUNT = 4;
 /** Saved when a set is ticked without typing its reps. */
 export const DEFAULT_REPS = 12;
-export const WEIGHT_STEP = 2.5;
 const MAX_WEIGHT = 2000;
 const MAX_REPS = 9999;
 
@@ -43,9 +42,9 @@ export function completeValues({ weightKg, reps }: SetValues, isCardio: boolean)
   return canComplete(values) ? values : null;
 }
 
-/** What the − and + buttons do. An empty field counts from 0 kg. */
-export function stepWeight(value: number | null, direction: 1 | -1): number {
-  const next = (value ?? 0) + direction * WEIGHT_STEP;
+/** What the plate buttons do. An empty field counts from 0 kg. */
+export function stepWeight(value: number | null, changeKg: number): number {
+  const next = (value ?? 0) + changeKg;
   return Math.min(MAX_WEIGHT, Math.max(0, Math.round(next * 100) / 100));
 }
 

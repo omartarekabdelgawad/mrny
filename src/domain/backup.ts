@@ -68,6 +68,7 @@ const exercise: Shape<Exercise> = {
   aliases: listOf(text),
   setupNote: optional(text),
   gripIds: optional(listOf(id)),
+  plateKg: optional(amount),
   isCustom: flag,
   archived: flag,
 };
@@ -101,6 +102,7 @@ const settings: Shape<Settings> = {
   weeklyGoal: amount,
   weeklyGoalHistory: listOf(shaped({ fromWeek: day, goal: amount })),
   lastBackupAt: optional(amount),
+  mohanadIncrease: optional(flag),
   schemaVersion: amount,
   warningSeen: flag,
 };

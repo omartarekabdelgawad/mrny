@@ -37,6 +37,32 @@
   text-align: center;
 }
 
+.switch {
+  flex: none;
+  width: 52px;
+  height: 32px;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+}
+
+.switch[data-on='true'] {
+  background: var(--accent);
+}
+
+.knob {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--text);
+  display: block;
+  transition: transform var(--time-medium) var(--ease-settle);
+}
+
+.switch[data-on='true'] .knob {
+  transform: translateX(20px);
+}
+
 .icon {
   flex: none;
   color: var(--accent);

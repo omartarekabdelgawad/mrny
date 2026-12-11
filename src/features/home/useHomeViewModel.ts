@@ -8,10 +8,9 @@ import { isInstalled } from '../../data/services/environment';
 import { formatClock, formatDay, plural } from '../../domain/format';
 import { sessionsInWeek } from '../../domain/stats';
 import { computeStreak } from '../../domain/streak';
-import { dayKey, weekStart } from '../../domain/weeks';
+import { dayKey, WEEKDAYS, weekStart } from '../../domain/weeks';
 import { EMPTY_WORKOUT } from '../workout/useActiveWorkoutViewModel';
 
-const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const CHIPS = 3;
 
 export interface DayCard {
@@ -42,9 +41,9 @@ export function useHomeViewModel() {
 
   const thisWeek = sessionsInWeek(history, now);
   const trainedDays = new Set(thisWeek.map((item) => dayKey(item.session.startedAt)));
-  const monday = weekStart(now);
+  const firstDay = weekStart(now);
   const days = WEEKDAYS.map((name, index) => {
-    const key = dayKey(addDays(monday, index));
+    const key = dayKey(addDays(firstDay, index));
     return { name, letter: name.charAt(0), trained: trainedDays.has(key), today: key === dayKey(now) };
   });
 

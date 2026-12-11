@@ -34,8 +34,8 @@ it('starts a new weekly goal in the current week', () => {
   const now = new Date('2026-12-10').getTime();
   const changed = changeWeeklyGoal(changeWeeklyGoal(start, 5, now), 3, now);
   expect(changed.weeklyGoalHistory).toEqual([
-    { fromWeek: '2026-11-30', goal: 4 },
-    { fromWeek: '2026-12-07', goal: 3 },
+    { fromWeek: '2026-11-28', goal: 4 },
+    { fromWeek: '2026-12-05', goal: 3 },
   ]);
 });
 

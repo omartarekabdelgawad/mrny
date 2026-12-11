@@ -41,6 +41,8 @@ export interface Exercise {
   setupNote?: string;
   /** Cable grips to choose from. The first one is the default. */
   gripIds?: string[];
+  /** The weight of one plate on this machine, or one step of a free weight. Missing = not asked or changed yet. */
+  plateKg?: number;
   isCustom: boolean;
   archived: boolean;
 }
@@ -102,7 +104,7 @@ export interface BodyWeightEntry {
 }
 
 export interface WeeklyGoalChange {
-  /** The Monday the goal starts to apply, "yyyy-MM-dd". */
+  /** The first day of the week the goal starts to apply, "yyyy-MM-dd". Before 1.4.0 that was a Monday. */
   fromWeek: string;
   goal: number;
 }
@@ -113,6 +115,8 @@ export interface Settings {
   weeklyGoal: number;
   weeklyGoalHistory: WeeklyGoalChange[];
   lastBackupAt?: number;
+  /** Raise one more set every workout, see `mohanadIncrease`. Missing = off. */
+  mohanadIncrease?: boolean;
   schemaVersion: number;
   warningSeen: boolean;
 }

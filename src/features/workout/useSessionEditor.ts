@@ -2,8 +2,20 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { useRepositories } from '../../app/RepositoriesContext';
 import type { LastTime } from '../../data/repositories/SessionRepository';
-import { describeExercise, formatLastSet, formatNumber, formatSet, plural } from '../../domain/format';
+import { describeExercise, formatChange, formatLastSet, formatNumber, formatSet, plural } from '../../domain/format';
 import { hasGripChoice } from '../../domain/grips';
+import {
+  canIncrease,
+  DEFAULT_PLATE_KG,
+  describeIncrease,
+  hasPlates,
+  mohanadIncrease,
+  needsPlate,
+  plateChoices,
+  plateOf,
+  stepOf,
+  weightButtons,
+} from '../../domain/increase';
 import {
   canComplete,
   completeValues,
@@ -14,7 +26,7 @@ import {
   stepWeight,
 } from '../../domain/sets';
 import type { MachineIconId } from '../../models/machineIcons';
-import type { SessionDetail, SetEntry } from '../../models/types';
+import type { Exercise, SessionDetail, SetEntry } from '../../models/types';
 import type { GripOption } from '../grips/GripPicker';
 
 export interface SetRow {
@@ -32,6 +44,17 @@ export interface SetRow {
   isCurrent: boolean;
 }
 
+export interface PlateData {
+  /** True until I answered for this machine. Then the buttons appear. */
+  ask: boolean;
+  title: string;
+  question: string;
+  /** "Plate: 5 kg" */
+  text: string;
+  choices: { kg: number; text: string; selected: boolean }[];
+  steps: { kg: number; text: string; detail: string; label: string }[];
+}
+
 export interface ExerciseCardData {
   entryId: string;
   exerciseId: string;
@@ -44,19 +67,45 @@ export interface ExerciseCardData {
   /** Null when there is nothing to choose: then the card shows no dropdown. */
   grip: { name: string; iconId: GripOption['iconId']; open: boolean; options: GripOption[] } | null;
   canAddGrip: boolean;
+  /** Null for cardio, which has no weights. */
+  plate: PlateData | null;
+  /** What the Mohanad increase plans for today: "3 × 40 kg, then 1 × 42.5 kg". */
+  increase: string | null;
   sets: SetRow[];
 }
 
 export type EditorDialog =
-  | { type: 'menu' | 'note' | 'swap' | 'remove' | 'addGrip'; entryId: string }
+  | { type: 'menu' | 'note' | 'swap' | 'remove' | 'addGrip' | 'plate'; entryId: string }
   | { type: 'confirmSwap'; entryId: string; exerciseId: string }
   | { type: 'set'; entryId: string; setId: string }
   | { type: 'add' }
   | { type: 'notSaved' };
 
+function plateData(exercise: Exercise): PlateData {
+  const plateKg = plateOf(exercise);
+  const plates = hasPlates(exercise);
+  return {
+    ask: needsPlate(exercise),
+    title: plates ? 'One plate' : 'Weight step',
+    question: plates ? 'How many kg is one plate on this machine?' : 'How many kg is one step?',
+    text: `${plates ? 'Plate' : 'Step'}: ${formatNumber(plateKg)} kg`,
+    choices: plateChoices(exercise).map((kg) => ({
+      kg,
+      text: formatNumber(kg),
+      selected: !needsPlate(exercise) && kg === plateKg,
+    })),
+    steps: weightButtons(exercise).map(({ plates: plateText, kg }) => ({
+      kg,
+      text: plates ? plateText : formatChange(kg),
+      detail: plates ? `${formatNumber(Math.abs(kg))} kg` : 'kg',
+      label: `${formatNumber(Math.abs(kg))} kg ${kg > 0 ? 'more' : 'less'}`,
+    })),
+  };
+}
+
 /** Everything the live workout and "edit a past workout" have in common. */
 export function useSessionEditor(detail: SessionDetail | null | undefined, onSetDone?: () => void) {
-  const { sessions, grips } = useRepositories();
+  const { sessions, grips, settings: settingsRepository } = useRepositories();
   const [dialog, setDialog] = useState<EditorDialog | null>(null);
   const [needsReps, setNeedsReps] = useState<string | null>(null);
   const [openGrips, setOpenGrips] = useState<string | null>(null);
@@ -90,6 +139,8 @@ export function useSessionEditor(detail: SessionDetail | null | undefined, onSet
   );
   const allGrips = useLiveQuery(() => grips.getAll(), [grips]);
 
+  const settings = useLiveQuery(() => settingsRepository.get(), [settingsRepository]);
+
   const isLive = detail?.session.status === 'active';
   const chosen = exercises.flatMap((item) => item.sets).find((set) => set.id === current.setId)?.id;
   const open = exercises.map((item) => ({ entryId: item.entry.id, sets: item.sets }));
@@ -116,6 +167,10 @@ export function useSessionEditor(detail: SessionDetail | null | undefined, onSet
       ];
     });
 
+    const isCardio = exercise.equipment === 'Cardio';
+    const planned =
+      isLive && settings?.mohanadIncrease && canIncrease(exercise) ? mohanadIncrease(previous, stepOf(exercise)) : null;
+
     return {
       entryId: entry.id,
       exerciseId: exercise.id,
@@ -124,12 +179,14 @@ export function useSessionEditor(detail: SessionDetail | null | undefined, onSet
       iconId: exercise.iconId,
       setupNote: exercise.setupNote,
       note: entry.note ?? '',
-      isCardio: exercise.equipment === 'Cardio',
+      isCardio,
       grip:
         hasGripChoice(exercise) && grip
           ? { name: grip.name, iconId: grip.iconId, open: openGrips === entry.id, options }
           : null,
       canAddGrip: exercise.equipment === 'Cable',
+      plate: isCardio ? null : plateData(exercise),
+      increase: planned && describeIncrease(planned),
       sets: sets.map((set, index) => {
         const last = previous[index];
         return {
@@ -163,14 +220,26 @@ export function useSessionEditor(detail: SessionDetail | null | undefined, onSet
     dialogCard,
     loggedSetsText: plural(loggedSets, 'logged set'),
     /** Changes whenever cards or rows move, so the views know when to glide. */
-    layoutKey: [currentSetId, openGrips, ...cards.map((card) => `${card.entryId}${card.sets.length}`)].join(),
+    layoutKey: [currentSetId, openGrips, ...cards.map((card) => `${card.entryId}${card.sets.length}${card.plate?.ask}`)].join(),
     open: setDialog,
     close,
 
     selectSet: (entryId: string, setId: string) => setCurrent({ entryId, setId }),
     setWeight,
     setReps,
-    stepWeight: (set: SetRow, direction: 1 | -1) => setWeight(set.id, stepWeight(set.weightKg, direction)),
+    stepWeight: (set: SetRow, changeKg: number) => setWeight(set.id, stepWeight(set.weightKg, changeKg)),
+    notSurePlate: DEFAULT_PLATE_KG,
+    setPlate: async ({ entryId, sets }: ExerciseCardData, plateKg: number) => {
+      close();
+      try {
+        await sessions.setPlate(entryId, plateKg);
+        // The open sets can have a new weight now, so show what is stored.
+        const ids = new Set(sets.map((set) => set.id));
+        setChanged((old) => Object.fromEntries(Object.entries(old).filter(([id]) => !ids.has(id))));
+      } catch {
+        setDialog({ type: 'notSaved' });
+      }
+    },
     stepReps: (set: SetRow, direction: 1 | -1, isCardio: boolean) =>
       setReps(set.id, stepReps(set.reps, direction, isCardio)),
     /** A ticked set can't stay without reps when I leave the field. */

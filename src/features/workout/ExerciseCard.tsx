@@ -8,7 +8,8 @@ import { LineIcon } from '../../components/LineIcon';
 import { Pressable } from '../../components/Pressable';
 import { GripPicker } from '../grips/GripPicker';
 import styles from './ExerciseCard.module.css';
-import type { ExerciseCardData, SessionEditorModel, SetRow } from './useSessionEditor';
+import { PlateChooser } from './PlateChooser';
+import type { ExerciseCardData, PlateData, SessionEditorModel, SetRow } from './useSessionEditor';
 
 interface CardProps {
   card: ExerciseCardData;
@@ -56,6 +57,15 @@ export function ExerciseCard({ card, vm }: CardProps) {
         <Pressable className={styles.note} onClick={() => vm.open({ type: 'note', entryId: card.entryId })}>
           {card.note}
         </Pressable>
+      )}
+
+      {card.increase && (
+        <p className={styles.increase}>
+          <LineIcon name="chart" size={16} />
+          <span>
+            <strong>Mohanad increase</strong> {card.increase}
+          </span>
+        </p>
       )}
 
       {card.sets.length > 0 && (
@@ -196,16 +206,55 @@ function SetLine({ set, card, vm }: CardProps & { set: SetRow }) {
             transition={SPRING}
           >
             <p className={styles.hint}>{set.hint}</p>
-            <Stepper label="Weight" unit="kg" onStep={(direction) => vm.stepWeight(set, direction)} />
+            <WeightControls set={set} card={card} vm={vm} />
             <Stepper
               label={card.isCardio ? 'Minutes' : 'Reps'}
               unit={card.isCardio ? 'min' : 'reps'}
               onStep={(direction) => vm.stepReps(set, direction, card.isCardio)}
             />
+            {card.plate && !card.plate.ask && (
+              <Pressable className={styles.plateChange} onClick={() => vm.open({ type: 'plate', entryId: card.entryId })}>
+                {card.plate.text}
+                <LineIcon name="pen" size={14} />
+              </Pressable>
+            )}
           </m.div>
         )}
       </AnimatePresence>
     </>
+  );
+}
+
+/** Asks once how heavy a plate is. After that, weight goes up and down with four buttons. */
+function WeightControls({ set, card, vm }: CardProps & { set: SetRow }) {
+  if (!card.plate) return <Stepper label="Weight" unit="kg" onStep={(direction) => vm.stepWeight(set, direction * 2.5)} />;
+  if (card.plate.ask) return <PlateQuestion plate={card.plate} card={card} vm={vm} />;
+  return (
+    <div className={styles.weights} role="group" aria-label="Weight">
+      {card.plate.steps.map((step) => (
+        <Pressable
+          key={step.kg}
+          className={styles.weight}
+          aria-label={step.label}
+          onClick={() => vm.stepWeight(set, step.kg)}
+        >
+          <span className={styles.weightText}>{step.text}</span>
+          <span className={styles.weightDetail}>{step.detail}</span>
+        </Pressable>
+      ))}
+    </div>
+  );
+}
+
+function PlateQuestion({ plate, card, vm }: CardProps & { plate: PlateData }) {
+  return (
+    <div className={styles.question}>
+      <p className={styles.questionText}>{plate.question}</p>
+      <PlateChooser plate={plate} onChoose={(kg) => void vm.setPlate(card, kg)} />
+      <Pressable className={styles.notSure} onClick={() => void vm.setPlate(card, vm.notSurePlate)}>
+        Not sure, use {vm.notSurePlate} kg
+      </Pressable>
+    </div>
   );
 }
 

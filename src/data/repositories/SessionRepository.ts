@@ -1,6 +1,7 @@
 import { pickGrip } from '../../domain/grips';
 import { groupBy } from '../../domain/groupBy';
-import { canComplete, completeValues, findPRs, prefillSets, type SetValues } from '../../domain/sets';
+import { nextSets } from '../../domain/increase';
+import { canComplete, completeValues, findPRs, type SetValues } from '../../domain/sets';
 import { BUILT_IN_GRIPS } from '../../models/grips';
 import type {
   Exercise,
@@ -283,6 +284,28 @@ export class SessionRepository {
     });
   }
 
+  /** Remembers the plate of a machine. Open sets that still have the suggested weight follow the new one. */
+  async setPlate(entryId: string, plateKg: number): Promise<void> {
+    await this.write(async () => {
+      const entry = await this.db.sessionExercises.get(entryId);
+      const session = entry && (await this.db.sessions.get(entry.sessionId));
+      const exercise = entry && (await this.db.exercises.get(entry.exerciseId));
+      if (!entry || !session || !exercise) return;
+      await this.db.exercises.update(exercise.id, { plateKg });
+
+      const lastTimes = await this.getLastTimes(exercise.id, session.startedAt);
+      const previous = lastTimes.find((last) => last.gripId === entry.gripId)?.sets ?? [];
+      const increase = await this.increases(session);
+      const before = nextSets(exercise, previous, increase);
+      const after = nextSets({ ...exercise, plateKg }, previous, increase);
+      for (const [index, set] of (await this.getSets(entryId)).entries()) {
+        const weightKg = after[index]?.weightKg;
+        if (set.completed || weightKg === undefined || set.weightKg !== before[index]?.weightKg) continue;
+        await this.db.sets.update(set.id, { weightKg });
+      }
+    });
+  }
+
   async setNote(entryId: string, note: string): Promise<void> {
     await this.db.sessionExercises.update(entryId, { note: note.trim() || undefined });
   }
@@ -323,7 +346,13 @@ export class SessionRepository {
       ...(chosen && { gripId: chosen }),
       order,
     };
-    return { entry, exercise, grip, sets: newSets(entry.id, prefillSets(previous)) };
+    const values = nextSets(exercise, previous, await this.increases(session));
+    return { entry, exercise, grip, sets: newSets(entry.id, values) };
+  }
+
+  /** A past workout is filled in as it was, so only a new one gets higher weights. */
+  private async increases(session: WorkoutSession): Promise<boolean> {
+    return session.status === 'active' && ((await this.db.settings.get('settings'))?.mohanadIncrease ?? false);
   }
 
   private async saveExercises(exercises: SessionExerciseDetail[]): Promise<void> {
@@ -395,7 +424,7 @@ export class SessionRepository {
   }
 
   private write<T>(work: () => Promise<T>): Promise<T> {
-    const { sessions, sessionExercises, sets, exercises, grips } = this.db;
-    return this.db.transaction('rw', [sessions, sessionExercises, sets, exercises, grips], work);
+    const { sessions, sessionExercises, sets, exercises, grips, settings } = this.db;
+    return this.db.transaction('rw', [sessions, sessionExercises, sets, exercises, grips, settings], work);
   }
 }

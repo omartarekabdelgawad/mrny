@@ -27,6 +27,12 @@ export function SettingsView() {
         <Row label="Weekly goal">
           <Stepper value={vm.goal} less="Lower weekly goal" more="Raise weekly goal" onLess={vm.lowerGoal} onMore={vm.raiseGoal} />
         </Row>
+        <SwitchRow
+          label="Mohanad increase"
+          detail="One more set goes up each workout"
+          on={vm.increase}
+          onToggle={vm.toggleIncrease}
+        />
         <Row label="Weight unit">
           <span className={styles.value}>kg</span>
         </Row>
@@ -103,6 +109,20 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
       <span>{label}</span>
       {children}
     </div>
+  );
+}
+
+function SwitchRow(props: { label: string; detail: string; on: boolean; onToggle: () => void }) {
+  return (
+    <Pressable className={styles.row} role="switch" aria-checked={props.on} onClick={props.onToggle}>
+      <span className={styles.actionText}>
+        <span>{props.label}</span>
+        <span className={styles.detail}>{props.detail}</span>
+      </span>
+      <span className={styles.switch} data-on={props.on} aria-hidden="true">
+        <span className={styles.knob} />
+      </span>
+    </Pressable>
   );
 }
 

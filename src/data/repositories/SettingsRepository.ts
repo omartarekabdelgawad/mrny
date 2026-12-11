@@ -17,6 +17,10 @@ export class SettingsRepository {
     return this.change((settings) => changeWeeklyGoal(settings, goal, Date.now()));
   }
 
+  setMohanadIncrease(on: boolean): Promise<void> {
+    return this.change((settings) => ({ ...settings, mohanadIncrease: on }));
+  }
+
   markBackedUp(at: number): Promise<void> {
     return this.change((settings) => ({ ...settings, lastBackupAt: at }));
   }

@@ -26,9 +26,9 @@ describe('sessionStats', () => {
   });
 });
 
-it('adds up one Monday-to-Sunday week', () => {
+it('adds up one Saturday-to-Friday week', () => {
   const day = (date: string) => makeSession(date, [{ exercise: squat, sets: makeSets([100, 5]) }], 30);
-  const stats = weekStats([day('2026-12-06T23:00'), day('2026-12-07T06:00'), day('2026-12-13T22:00')], now);
+  const stats = weekStats([day('2026-12-04T23:00'), day('2026-12-05T06:00'), day('2026-12-11T22:00')], now);
   expect(stats).toMatchObject({ workouts: 2, sets: 2, volumeKg: 1000, durationMs: 60 * 60_000 });
   expect(stats.muscles.find((muscle) => muscle.name === 'Legs')?.sets).toBe(2);
   expect(stats.muscles.some((muscle) => muscle.name === 'Core')).toBe(false);

@@ -35,8 +35,8 @@ export function HistoryView() {
           <IconButton icon="right" variant="plain" label="Next month" onClick={vm.nextMonth} disabled={!vm.nextMonth} />
         </header>
         <div className={styles.weekdays} aria-hidden="true">
-          {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((letter, index) => (
-            <span key={index}>{letter}</span>
+          {vm.weekdays.map((day) => (
+            <span key={day}>{day.charAt(0)}</span>
           ))}
         </div>
         <div className={styles.grid}>

@@ -1,6 +1,6 @@
 import { addWeeks } from 'date-fns';
 import type { WeeklyGoalChange } from '../models/types';
-import { weekKey, weekStart } from './weeks';
+import { fromDayKey, weekKey, weekStart } from './weeks';
 
 export interface Streak {
   current: number;
@@ -9,7 +9,8 @@ export interface Streak {
 
 export function goalForWeek(week: string, history: WeeklyGoalChange[]): number {
   const sorted = [...history].sort((a, b) => a.fromWeek.localeCompare(b.fromWeek));
-  const active = sorted.findLast((change) => change.fromWeek <= week) ?? sorted[0];
+  // Older versions saved the Monday of a week, so first find the week that day is in.
+  const active = sorted.findLast((change) => weekKey(fromDayKey(change.fromWeek)) <= week) ?? sorted[0];
   return active?.goal ?? 4;
 }
 
@@ -32,7 +33,7 @@ export function computeStreak(workoutTimes: number[], goals: WeeklyGoalChange[],
     const key = weekKey(week);
     const hit = (perWeek.get(key) ?? 0) >= goalForWeek(key, goals);
     if (hit) run += 1;
-    // The current week can still be hit until Sunday ends, so it never breaks the streak.
+    // The current week can still be hit until Friday ends, so it never breaks the streak.
     else if (key !== thisWeek) run = 0;
     best = Math.max(best, run);
   }

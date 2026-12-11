@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { computeStreak, goalForWeek } from './streak';
 
 const at = (...dates: string[]) => dates.map((date) => new Date(date).getTime());
-const now = new Date('2026-12-10T12:00').getTime(); // Thursday, week of Mon 7 Dec
+const now = new Date('2026-12-10T12:00').getTime(); // Thursday, week of Sat 5 Dec
 const goal = (n: number) => [{ fromWeek: '2026-01-05', goal: n }];
 
 describe('computeStreak', () => {
@@ -30,8 +30,8 @@ describe('computeStreak', () => {
     expect(computeStreak(at('2026-11-24T18:00'), goal(1), now)).toEqual({ current: 0, best: 1 });
   });
 
-  it('puts Sunday 23:59 and Monday 00:00 in different weeks', () => {
-    const times = at('2026-12-06T23:59', '2026-12-07T00:00');
+  it('puts Friday 23:59 and Saturday 00:00 in different weeks', () => {
+    const times = at('2026-12-04T23:59', '2026-12-05T00:00');
     expect(computeStreak(times, goal(1), now).current).toBe(2);
     expect(computeStreak(times, goal(2), now).current).toBe(0);
   });
@@ -50,6 +50,15 @@ describe('computeStreak', () => {
     ];
     const times = at('2026-11-24T18:00', '2026-12-01T18:00', '2026-12-08T18:00');
     expect(computeStreak(times, goals, now).current).toBe(2);
+  });
+
+  it('still understands a goal that was saved with the Monday of its week', () => {
+    const goals = [
+      { fromWeek: '2026-11-30', goal: 4 },
+      { fromWeek: '2026-12-07', goal: 2 },
+    ];
+    expect(goalForWeek('2026-12-05', goals)).toBe(2);
+    expect(goalForWeek('2026-11-28', goals)).toBe(4);
   });
 
   it('uses the first known goal for weeks before it', () => {

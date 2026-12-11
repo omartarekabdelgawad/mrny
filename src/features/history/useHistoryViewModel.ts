@@ -7,7 +7,7 @@ import { useNow } from '../../app/useNow';
 import { formatDay, formatDuration, formatNumber, plural } from '../../domain/format';
 import { groupBy } from '../../domain/groupBy';
 import { sessionStats } from '../../domain/stats';
-import { dayKey, fromDayKey } from '../../domain/weeks';
+import { dayKey, dayOfWeek, fromDayKey, WEEKDAYS } from '../../domain/weeks';
 
 export function useHistoryViewModel() {
   const repos = useRepositories();
@@ -35,8 +35,9 @@ export function useHistoryViewModel() {
     monthSummary: `${plural(inMonth.length, 'workout')} ${monthOffset === 0 ? 'this month' : `in ${format(month, 'MMMM')}`}`,
     previousMonth: () => changeMonth(-1),
     nextMonth: monthOffset < 0 ? () => changeMonth(1) : undefined,
-    /** Empty cells before the 1st, so it lands under the right weekday (Monday first). */
-    blanks: (month.getDay() + 6) % 7,
+    weekdays: WEEKDAYS,
+    /** Empty cells before the 1st, so it lands under the right weekday. */
+    blanks: dayOfWeek(month),
     days: Array.from({ length: getDaysInMonth(month) }, (_, index) => {
       const date = setDate(month, index + 1);
       const key = dayKey(date);
