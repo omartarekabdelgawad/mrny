@@ -25,6 +25,11 @@ export class ExerciseRepository {
     await this.db.exercises.update(id, { ...input });
   }
 
+  /** The note that stays with the exercise, like "Seat 4". Empty removes it. */
+  async setSetupNote(id: string, note: string): Promise<void> {
+    await this.db.exercises.update(id, { setupNote: note.trim() || undefined });
+  }
+
   /** Exercises are only hidden, never deleted, so their history stays. */
   async setArchived(id: string, archived: boolean): Promise<void> {
     await this.db.exercises.update(id, { archived });

@@ -7,10 +7,12 @@ import { useNow } from '../../app/useNow';
 import { isInstalled } from '../../data/services/environment';
 import { dayIconOf } from '../../domain/dayIcon';
 import { formatClock, formatDay, plural } from '../../domain/format';
+import { backupDue, daysSinceBackup } from '../../domain/settings';
 import { sessionsInWeek } from '../../domain/stats';
 import { computeStreak } from '../../domain/streak';
 import { dayKey, WEEKDAYS, weekStart } from '../../domain/weeks';
 import type { DayIconChoice } from '../../models/dayIcons';
+import { useBackupExport } from '../settings/useBackupExport';
 import { EMPTY_WORKOUT } from '../workout/useActiveWorkoutViewModel';
 
 const CHIPS = 3;
@@ -38,6 +40,10 @@ export function useHomeViewModel() {
   }, [repos]);
   const [asking, setAsking] = useState<{ name: string; startId: string } | null>(null);
   const now = useNow(data?.active ? 1000 : 60_000);
+  const due = data ? backupDue(data.settings, data.history.length, now) : false;
+  // Only loaded when the reminder shows. The tap on "Back up now" can't wait for it.
+  const backupData = useLiveQuery(() => (due ? repos.backup.readAll() : undefined), [repos, due]);
+  const exportBackup = useBackupExport(backupData);
 
   if (!data) return null;
   const { templates, exercises, history, settings, active } = data;
@@ -80,6 +86,14 @@ export function useHomeViewModel() {
     streak: streak > 0 ? `${streak}-week streak` : 'Start a streak',
     cards,
     resume: active ? { name: active.name, clock: formatClock(now - active.startedAt) } : null,
+    compact: settings.compactDays ?? false,
+    toggleCompact: () => void repos.settings.setCompactDays(!settings.compactDays),
+    backup: due && {
+      text: backupText(daysSinceBackup(settings, now), history.length),
+      ready: Boolean(backupData),
+      now: () => void exportBackup(),
+      later: () => void repos.settings.remindBackupLater(Date.now()),
+    },
     showInstallHint: !installed,
     /** After the question for a nickname, so there is only one sheet at a time. */
     showDataWarning: installed && !settings.warningSeen && settings.nickname !== undefined,
@@ -97,4 +111,9 @@ export function useHomeViewModel() {
       if (asking) void navigate(`/workout?start=${asking.startId}`);
     },
   };
+}
+
+function backupText(days: number | null, workouts: number): string {
+  if (days === null) return `You have ${plural(workouts, 'workout')} and no backup yet. If this phone is lost or MRNY is deleted, they are gone.`;
+  return `Your last backup was ${plural(days, 'day')} ago. Save a new one, so your latest workouts are safe too.`;
 }

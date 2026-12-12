@@ -274,7 +274,19 @@
   place-items: center;
 }
 
-.play:disabled {
+.playSmall {
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  display: grid;
+  place-items: center;
+}
+
+.play:disabled,
+.playSmall:disabled {
   background: var(--accent-tint-2);
   color: var(--icon-plate);
 }
@@ -318,5 +330,120 @@
 @keyframes ring-in {
   from {
     stroke-dasharray: 0 290;
+  }
+}
+
+.view {
+  width: var(--tap);
+  height: var(--tap);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+}
+
+/* The compact list: one short row per day, so they all fit on the page. */
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-8);
+}
+
+.row {
+  min-height: var(--row);
+  padding: var(--sp-10) var(--sp-12);
+  border-radius: var(--radius-card-sm);
+  background: var(--card-tint);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-12);
+}
+
+.rowIcon {
+  flex: none;
+  width: var(--tile-sm);
+  height: var(--tile-sm);
+  border-radius: var(--radius-tile);
+  background: var(--accent-tint-2);
+  display: grid;
+  place-items: center;
+}
+
+.rowText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.rowName {
+  font-family: var(--font-display);
+  font-size: var(--fs-22);
+  font-weight: 700;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+.rowMeta {
+  color: var(--text-2);
+  font-size: var(--fs-13);
+}
+
+.backup {
+  padding: var(--sp-16);
+  border-radius: var(--radius-card);
+  background: var(--card-tint);
+  box-shadow: inset 0 0 0 1.5px var(--accent-halo);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-14);
+}
+
+.backupTop {
+  display: flex;
+  gap: var(--sp-12);
+  color: var(--accent);
+}
+
+.backupTop > svg {
+  flex: none;
+}
+
+.backupTitle {
+  color: var(--text);
+  font-size: var(--fs-16);
+  font-weight: 700;
+}
+
+.backupText {
+  margin-top: var(--sp-4);
+  color: var(--text-soft);
+  font-size: var(--fs-14);
+  line-height: 1.45;
+}
+
+.backupButtons {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: var(--sp-10);
+}
+
+/* Small phones (iPhone SE 1st gen): the title and three actions just fit. */
+@media (max-width: 359px) {
+  .actions {
+    gap: 0;
+  }
+
+  .actions > * {
+    padding-inline: var(--sp-2);
+    font-size: var(--fs-15);
+    white-space: nowrap;
+  }
+
+  /* The "Your days" title, which comes right before the actions. */
+  *:has(+ .actions) {
+    font-size: var(--fs-20);
+    white-space: nowrap;
   }
 }

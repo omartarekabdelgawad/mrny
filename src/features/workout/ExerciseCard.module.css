@@ -80,6 +80,12 @@ button.heading {
   font-size: var(--fs-13);
 }
 
+.setup {
+  min-height: var(--chip);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
 .note {
   min-height: var(--tap);
   background: none;

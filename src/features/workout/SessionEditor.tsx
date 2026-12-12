@@ -56,7 +56,12 @@ function EditorDialogs({ vm, extraMenuItems }: { vm: SessionEditorModel; extraMe
           title={card.name}
           onClose={close}
           items={[
-            { label: card.note ? 'Edit note' : 'Add note', icon: 'pen', onSelect: () => vm.open({ type: 'note', entryId }) },
+            { label: card.note ? 'Edit note for today' : 'Add note for today', icon: 'pen', onSelect: () => vm.open({ type: 'note', entryId }) },
+            {
+              label: card.setupNote ? 'Edit setup note' : 'Add setup note',
+              icon: 'sliders',
+              onSelect: () => vm.open({ type: 'setup', entryId }),
+            },
             ...(card.canAddGrip
               ? [{ label: 'Add a grip', icon: 'plus' as const, onSelect: () => vm.open({ type: 'addGrip', entryId }) }]
               : []),
@@ -78,7 +83,27 @@ function EditorDialogs({ vm, extraMenuItems }: { vm: SessionEditorModel; extraMe
         </Sheet>
       ) : null;
     case 'note':
-      return <NoteSheet name={card.name} note={card.note} onSave={(note) => vm.saveNote(entryId, note)} onClose={close} />;
+      return (
+        <NoteSheet
+          name={card.name}
+          note={card.note}
+          label="Note for this workout"
+          placeholder="Left shoulder felt tight"
+          onSave={(note) => vm.saveNote(entryId, note)}
+          onClose={close}
+        />
+      );
+    case 'setup':
+      return (
+        <NoteSheet
+          name={card.name}
+          note={card.setupNote ?? ''}
+          label="Setup note, shown every time"
+          placeholder="Seat 4 · back pad 2"
+          onSave={(note) => vm.saveSetupNote(card.exerciseId, note)}
+          onClose={close}
+        />
+      );
     case 'swap':
       return (
         <ExercisePicker
@@ -122,11 +147,20 @@ function EditorDialogs({ vm, extraMenuItems }: { vm: SessionEditorModel; extraMe
   }
 }
 
-function NoteSheet(props: { name: string; note: string; onSave: (note: string) => void; onClose: () => void }) {
+interface NoteSheetProps {
+  name: string;
+  note: string;
+  label: string;
+  placeholder: string;
+  onSave: (note: string) => void;
+  onClose: () => void;
+}
+
+function NoteSheet(props: NoteSheetProps) {
   const [text, setText] = useState(props.note);
   return (
     <Sheet title={props.name} onClose={props.onClose}>
-      <TextField label="Note for this workout" value={text} onChange={setText} placeholder="Left shoulder felt tight" maxLength={200} autoFocus />
+      <TextField label={props.label} value={text} onChange={setText} placeholder={props.placeholder} maxLength={200} autoFocus />
       <Button variant="primary" onClick={() => props.onSave(text)}>
         Save note
       </Button>

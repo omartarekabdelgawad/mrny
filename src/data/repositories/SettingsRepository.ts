@@ -1,5 +1,5 @@
 import { cleanNickname } from '../../domain/praise';
-import { changeWeeklyGoal, clampRest, defaultSettings } from '../../domain/settings';
+import { backupLater, changeWeeklyGoal, clampRest, defaultSettings } from '../../domain/settings';
 import type { Settings } from '../../models/types';
 import type { MrnyDb } from '../db';
 
@@ -28,6 +28,14 @@ export class SettingsRepository {
 
   markBackedUp(at: number): Promise<void> {
     return this.change((settings) => ({ ...settings, lastBackupAt: at }));
+  }
+
+  remindBackupLater(now: number): Promise<void> {
+    return this.change((settings) => ({ ...settings, backupLaterUntil: backupLater(now) }));
+  }
+
+  setCompactDays(compact: boolean): Promise<void> {
+    return this.change((settings) => ({ ...settings, compactDays: compact }));
   }
 
   markWarningSeen(): Promise<void> {

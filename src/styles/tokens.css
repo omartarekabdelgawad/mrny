@@ -3,26 +3,27 @@
   color-scheme: dark;
 
   /* Colours */
-  --bg: #000000;
-  --surface: #1c1c1e;
-  --surface-2: #2c2c2e;
+  /* Graphite: a very dark grey instead of black, softer on the eyes. */
+  --bg: #121214;
+  --surface: #1f1f22;
+  --surface-2: #2e2e32;
   /* Cards are 87% solid, so the strands behind them show through faintly.
-     On black they look exactly like --surface and --accent-tint. */
-  --card: rgba(32, 32, 34, 0.87);
-  --card-tint: rgba(8, 30, 35, 0.87);
-  --header: rgba(0, 0, 0, 0.87);
+     On the background they look like --surface and --accent-tint. */
+  --card: rgba(35, 35, 39, 0.9);
+  --card-tint: rgba(10, 33, 38, 0.9);
+  --header: rgba(18, 18, 20, 0.88);
   --accent: #5ce1f2;
   --accent-hover: #9beff9;
   --on-accent: #00161a;
-  --accent-tint: #071a1e;
-  --accent-tint-2: #0e2a30;
+  --accent-tint: #0a1f24;
+  --accent-tint-2: #11303a;
   --accent-row: rgba(92, 225, 242, 0.08);
   --accent-area: rgba(92, 225, 242, 0.1);
   --accent-halo: rgba(92, 225, 242, 0.25);
   --accent-glow: 0 0 0 1.5px #5ce1f2, 0 0 18px rgba(92, 225, 242, 0.35);
   --accent-outline: 0 0 0 2px #5ce1f2;
   --badge-glow: drop-shadow(0 0 22px rgba(92, 225, 242, 0.45));
-  --today-ring: 0 0 0 2px #1c1c1e, 0 0 0 3px #5ce1f2;
+  --today-ring: 0 0 0 2px #1f1f22, 0 0 0 3px #5ce1f2;
   --icon-pad: #0e3a42;
   --icon-plate: #1d5560;
   --text: #ffffff;
@@ -141,7 +142,7 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 
   /* Tab bar */
-  --tabbar-bg: rgba(40, 40, 44, 0.72);
+  --tabbar-bg: rgba(48, 48, 52, 0.75);
   --tabbar-active: rgba(0, 0, 0, 0.5);
   --tabbar-border: rgba(255, 255, 255, 0.1);
   --tabbar-blur: blur(20px);

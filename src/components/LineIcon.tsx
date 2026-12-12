@@ -26,6 +26,13 @@ const PATHS = {
     </>
   ),
   chart: <path d="M3 3v18h18M7 14l4-4 4 4 5-6" />,
+  rows: <path d="M4 6h16M4 12h16M4 18h16" />,
+  cards: (
+    <>
+      <rect x="3" y="3" width="18" height="8" rx="2" />
+      <rect x="3" y="13" width="18" height="8" rx="2" />
+    </>
+  ),
   list: <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />,
   left: <path d="m15 18-6-6 6-6" />,
   right: <path d="m9 18 6-6-6-6" />,

@@ -429,6 +429,28 @@ A session *copies* the exercise list of its workout day. Changing the day later 
 
 ---
 
+## Update 1.7.0: graphite, a compact list, setup notes at the gym, and a backup reminder
+
+**Built:** the background is now a very dark grey ("Graphite", `#121214`) instead of black. A button next to "Your days" switches between big cards and a short list. The setup note of an exercise ("Seat 4") can be written during a workout. And the start page reminds me to back up.
+
+| File | Job |
+|---|---|
+| `src/styles/tokens.css` | The new colours. Only this file, `index.html` and `vite.config.ts` changed for the grey |
+| `src/features/home/HomeView.tsx` | The switch, the short rows and the reminder card |
+| `backupDue` in `src/domain/settings.ts` | The rule: when is a backup reminder needed? |
+| `src/features/settings/useBackupExport.ts` | Saving a backup, shared by Settings and the reminder |
+| `src/features/workout/SessionEditor.tsx` | "Add setup note" in the ⋯ menu of an exercise |
+
+**Concepts**
+
+- **Design tokens pay off:** every colour comes from `tokens.css`. So the whole app turned grey by changing about ten lines, without touching a single screen.
+- **Two kinds of notes:** the note "for today" belongs to one workout. The setup note belongs to the exercise, so it is saved in `exercises` and shows every time.
+- **Remembered choices:** the compact list is stored in Settings (`compactDays`), so it is still there after closing the app.
+- **When to remind:** at least 3 workouts, and no backup for 14 days. "Later" stores a date 3 days ahead (`backupLaterUntil`), so the card doesn't nag every day.
+- **Loading before the tap:** iOS only opens the share sheet right after a tap. So the backup data is loaded when the reminder appears, not when I press the button.
+
+---
+
 ## Phase 7: portfolio
 
 **Built:** the README, this document and version 1.0.0.

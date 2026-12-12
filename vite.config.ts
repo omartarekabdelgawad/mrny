@@ -18,8 +18,8 @@ export default defineConfig({
         lang: 'en',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#000000',
-        theme_color: '#000000',
+        background_color: '#121214',
+        theme_color: '#121214',
         icons: [
           { src: 'mrny-icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'mrny-icon-512.png', sizes: '512x512', type: 'image/png' },

@@ -3,18 +3,18 @@ import { useState } from 'react';
 import { version } from '../../../package.json';
 import { useRepositories } from '../../app/RepositoriesContext';
 import { useGoBack } from '../../app/useGoBack';
-import { saveFile } from '../../data/services/files';
 import { refreshAwards } from '../../data/services/refreshAwards';
-import { createBackup, parseBackup, type Backup } from '../../domain/backup';
+import { parseBackup, type Backup } from '../../domain/backup';
 import { formatClock, formatDay, plural } from '../../domain/format';
 import { REST_STEP_SECONDS } from '../../domain/settings';
-import { dayKey } from '../../domain/weeks';
+import { useBackupExport } from './useBackupExport';
 
 export function useSettingsViewModel() {
   const repos = useRepositories();
   const goBack = useGoBack('/');
   // Loaded ahead of time: iOS opens the share sheet only directly after a tap.
   const data = useLiveQuery(() => repos.backup.readAll(), [repos]);
+  const exportBackup = useBackupExport(data);
   const [pending, setPending] = useState<Backup | null>(null);
   const [editingName, setEditingName] = useState(false);
   const [showsTour, setShowsTour] = useState(false);
@@ -48,13 +48,7 @@ export function useSettingsViewModel() {
     toggleIncrease: () => void repos.settings.setMohanadIncrease(!settings.mohanadIncrease),
     lastBackup: settings.lastBackupAt ? `Last backup: ${formatDay(settings.lastBackupAt, now)}` : 'No backup yet',
 
-    exportBackup: async () => {
-      const at = Date.now();
-      // The file itself also remembers that this backup was made.
-      const backup = createBackup({ ...data, settings: { ...settings, lastBackupAt: at } }, at);
-      const result = await saveFile(`mrny-backup-${dayKey(at)}.json`, JSON.stringify(backup));
-      if (result === 'saved') await repos.settings.markBackedUp(at);
-    },
+    exportBackup,
 
     readFile: async (file: File) => {
       const result = parseBackup(await file.text());

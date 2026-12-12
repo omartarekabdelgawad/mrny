@@ -75,7 +75,7 @@ export interface ExerciseCardData {
 }
 
 export type EditorDialog =
-  | { type: 'menu' | 'note' | 'swap' | 'remove' | 'addGrip' | 'plate'; entryId: string }
+  | { type: 'menu' | 'note' | 'setup' | 'swap' | 'remove' | 'addGrip' | 'plate'; entryId: string }
   | { type: 'confirmSwap'; entryId: string; exerciseId: string }
   | { type: 'set'; entryId: string; setId: string }
   | { type: 'add' }
@@ -105,7 +105,7 @@ function plateData(exercise: Exercise): PlateData {
 
 /** Everything the live workout and "edit a past workout" have in common. */
 export function useSessionEditor(detail: SessionDetail | null | undefined, onSetDone?: () => void) {
-  const { sessions, grips, settings: settingsRepository } = useRepositories();
+  const { sessions, grips, exercises: exerciseRepository, settings: settingsRepository } = useRepositories();
   const [dialog, setDialog] = useState<EditorDialog | null>(null);
   const [needsReps, setNeedsReps] = useState<string | null>(null);
   const [openGrips, setOpenGrips] = useState<string | null>(null);
@@ -286,6 +286,11 @@ export function useSessionEditor(detail: SessionDetail | null | undefined, onSet
 
     saveNote: (entryId: string, note: string) => {
       void sessions.setNote(entryId, note);
+      close();
+    },
+    /** Saved with the exercise, so it shows in every workout from now on. */
+    saveSetupNote: (exerciseId: string, note: string) => {
+      void exerciseRepository.setSetupNote(exerciseId, note);
       close();
     },
     addExercises: (ids: string[]) => {

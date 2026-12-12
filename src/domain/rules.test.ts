@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { formatChange, formatClock, formatDuration, formatSet } from './format';
 import { adjustRest, restState, startRest } from './restTimer';
-import { changeWeeklyGoal, defaultSettings, isFirstTime } from './settings';
+import { backupDue, backupLater, changeWeeklyGoal, defaultSettings, isFirstTime } from './settings';
 import { applyDiff, diffTemplate } from './templateDiff';
 
 describe('rest timer', () => {
@@ -37,6 +37,20 @@ it('starts a new weekly goal in the current week', () => {
     { fromWeek: '2026-11-28', goal: 4 },
     { fromWeek: '2026-12-05', goal: 3 },
   ]);
+});
+
+it('reminds me to back up, but not too often', () => {
+  const day = 86_400_000;
+  const now = 100 * day;
+  const settings = defaultSettings(0);
+  expect(backupDue(settings, 2, now)).toBe(false);
+  expect(backupDue(settings, 3, now)).toBe(true);
+  expect(backupDue({ ...settings, lastBackupAt: now - 13 * day }, 3, now)).toBe(false);
+  expect(backupDue({ ...settings, lastBackupAt: now - 14 * day }, 3, now)).toBe(true);
+  // "Later" keeps it away for three days.
+  const later = { ...settings, backupLaterUntil: backupLater(now) };
+  expect(backupDue(later, 3, now + 2 * day)).toBe(false);
+  expect(backupDue(later, 3, now + 3 * day)).toBe(true);
 });
 
 it('shows the tour only to someone new', () => {

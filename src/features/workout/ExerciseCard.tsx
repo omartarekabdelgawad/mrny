@@ -48,10 +48,14 @@ export function ExerciseCard({ card, vm }: CardProps) {
       )}
 
       {card.setupNote && (
-        <p className={styles.setup}>
-          <LineIcon name="pen" size={14} />
+        <Pressable
+          className={styles.setup}
+          onClick={() => vm.open({ type: 'setup', entryId: card.entryId })}
+          aria-label={`Setup note: ${card.setupNote}. Tap to change.`}
+        >
+          <LineIcon name="sliders" size={14} />
           {card.setupNote}
-        </p>
+        </Pressable>
       )}
       {card.note && (
         <Pressable className={styles.note} onClick={() => vm.open({ type: 'note', entryId: card.entryId })}>

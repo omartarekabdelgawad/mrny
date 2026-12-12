@@ -105,6 +105,8 @@ const settings: Shape<Settings> = {
   weeklyGoal: amount,
   weeklyGoalHistory: listOf(shaped({ fromWeek: day, goal: amount })),
   lastBackupAt: optional(amount),
+  backupLaterUntil: optional(amount),
+  compactDays: optional(flag),
   mohanadIncrease: optional(flag),
   nickname: optional(text),
   tourSeen: optional(flag),

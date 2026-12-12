@@ -7,7 +7,7 @@ import { Screen, ScreenTitle, SectionTitle } from '../../components/Screen';
 import { ConfirmSheet, Sheet } from '../../components/Sheet';
 import { GoalRing } from './GoalRing';
 import styles from './HomeView.module.css';
-import { useHomeViewModel } from './useHomeViewModel';
+import { useHomeViewModel, type DayCard } from './useHomeViewModel';
 
 export function HomeView() {
   const vm = useHomeViewModel();
@@ -46,6 +46,26 @@ export function HomeView() {
         </p>
       )}
 
+      {vm.backup && (
+        <section className={styles.backup} aria-label="Backup reminder">
+          <div className={styles.backupTop}>
+            <LineIcon name="upload" size={22} />
+            <div>
+              <h2 className={styles.backupTitle}>Time for a backup</h2>
+              <p className={styles.backupText}>{vm.backup.text}</p>
+            </div>
+          </div>
+          <div className={styles.backupButtons}>
+            <Button variant="tint" onClick={vm.backup.later}>
+              Later
+            </Button>
+            <Button variant="primary" onClick={vm.backup.now} disabled={!vm.backup.ready}>
+              Back up now
+            </Button>
+          </div>
+        </section>
+      )}
+
       <section className={styles.week} aria-label="This week">
         <div className={styles.weekTop}>
           <GoalRing text={vm.ring.text} fraction={vm.ring.fraction} />
@@ -81,6 +101,9 @@ export function HomeView() {
             <PressableLink to="/days" className={styles.edit}>
               Edit
             </PressableLink>
+            <Pressable className={styles.view} onClick={vm.toggleCompact} aria-pressed={vm.compact} aria-label="Compact list">
+              <LineIcon name={vm.compact ? 'cards' : 'rows'} size={20} />
+            </Pressable>
           </span>
         }
       >
@@ -96,36 +119,44 @@ export function HomeView() {
         </EmptyState>
       )}
 
-      {vm.cards.map((card) => (
-        <article key={card.id} className={styles.card}>
-          <div className={styles.cardTop}>
-            <span className={styles.cardIcon}>
-              <DayIcon icon={card.icon} />
-            </span>
-            <Pressable
-              className={styles.play}
-              onClick={() => vm.startDay(card.id)}
-              disabled={Boolean(vm.resume)}
-              aria-label={`Start ${card.name}`}
-            >
-              <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
-              </svg>
-            </Pressable>
-          </div>
-          <div>
-            <h3 className={styles.cardName}>{card.name}</h3>
-            <p className={styles.cardMeta}>{card.meta}</p>
-          </div>
-          <ul className={styles.chips}>
-            {card.chips.map((chip) => (
-              <li key={chip} className={styles.chip}>
-                {chip}
-              </li>
-            ))}
-          </ul>
-        </article>
-      ))}
+      {vm.compact ? (
+        <ul className={styles.rows}>
+          {vm.cards.map((card) => (
+            <li key={card.id} className={styles.row}>
+              <span className={styles.rowIcon}>
+                <DayIcon icon={card.icon} size={36} />
+              </span>
+              <span className={styles.rowText}>
+                <span className={styles.rowName}>{card.name}</span>
+                <span className={styles.rowMeta}>{card.meta}</span>
+              </span>
+              <PlayButton card={card} small disabled={Boolean(vm.resume)} onStart={vm.startDay} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        vm.cards.map((card) => (
+          <article key={card.id} className={styles.card}>
+            <div className={styles.cardTop}>
+              <span className={styles.cardIcon}>
+                <DayIcon icon={card.icon} />
+              </span>
+              <PlayButton card={card} disabled={Boolean(vm.resume)} onStart={vm.startDay} />
+            </div>
+            <div>
+              <h3 className={styles.cardName}>{card.name}</h3>
+              <p className={styles.cardMeta}>{card.meta}</p>
+            </div>
+            <ul className={styles.chips}>
+              {card.chips.map((chip) => (
+                <li key={chip} className={styles.chip}>
+                  {chip}
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))
+      )}
 
       <Button icon="plus" variant="tint" onClick={vm.logPast}>
         Log a past workout
@@ -154,5 +185,20 @@ export function HomeView() {
         </Sheet>
       )}
     </Screen>
+  );
+}
+
+function PlayButton(props: { card: DayCard; small?: boolean; disabled: boolean; onStart: (id: string) => void }) {
+  return (
+    <Pressable
+      className={props.small ? styles.playSmall : styles.play}
+      onClick={() => props.onStart(props.card.id)}
+      disabled={props.disabled}
+      aria-label={`Start ${props.card.name}`}
+    >
+      <svg width={props.small ? 20 : 26} height={props.small ? 20 : 26} viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
+      </svg>
+    </Pressable>
   );
 }
