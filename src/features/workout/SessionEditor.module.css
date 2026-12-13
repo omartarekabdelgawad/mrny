@@ -1,0 +1,66 @@
+.toolbar {
+  min-height: var(--tap);
+  padding-left: var(--sp-4);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+.count {
+  flex: 1;
+  color: var(--text-2);
+  font-size: var(--fs-13);
+  font-weight: 600;
+  letter-spacing: var(--track-badge);
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow: var(--text-edge);
+}
+
+.toolbar > .count:first-child {
+  text-align: left;
+}
+
+.arrow,
+.mode {
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--radius-pill);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+}
+
+.arrow:disabled {
+  color: var(--text-off);
+}
+
+.mode {
+  background: var(--surface);
+}
+
+/* One exercise per page, side by side. Each page is as wide as the screen's content. */
+.track {
+  margin: 0 calc(var(--sp-16) * -1);
+  padding: 0 var(--sp-16);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-16);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 var(--sp-16);
+  scrollbar-width: none;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.page {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}

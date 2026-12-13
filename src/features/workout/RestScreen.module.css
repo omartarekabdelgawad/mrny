@@ -1,0 +1,187 @@
+.screen,
+.alarm {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  padding: calc(var(--safe-top) + var(--sp-12)) var(--sp-20) calc(var(--safe-bottom) + var(--sp-24));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-24);
+}
+
+.screen {
+  background: var(--bg);
+  animation: rest-in var(--time-medium) var(--ease-settle) backwards;
+}
+
+.top {
+  align-self: stretch;
+}
+
+.ring {
+  position: relative;
+  width: min(78vw, 46dvh, 340px);
+  margin-top: auto;
+  aspect-ratio: 1;
+}
+
+.ring svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.track,
+.fill {
+  fill: none;
+  stroke-width: 12;
+}
+
+.track {
+  stroke: var(--accent-tint-2);
+}
+
+.fill {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  /* As long as the time between two clock updates, so the ring never stands still */
+  transition: stroke-dasharray 0.5s linear;
+}
+
+.ringText {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.label {
+  color: var(--text-2);
+  font-size: var(--fs-14);
+  font-weight: 600;
+  letter-spacing: var(--track-wide);
+  text-transform: uppercase;
+}
+
+.clock {
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: clamp(64px, 24vw, 104px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.next {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+  color: var(--text-soft);
+  font-size: var(--fs-16);
+  text-align: center;
+}
+
+.nextLabel {
+  color: var(--text-2);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  letter-spacing: var(--track-wide);
+  text-transform: uppercase;
+}
+
+.nextName {
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: var(--fs-28);
+  font-weight: 700;
+  line-height: 1;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+.buttons {
+  width: 100%;
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-10);
+}
+
+.button {
+  height: var(--play);
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-tile-lg);
+  background: var(--accent-tint-2);
+  font-size: var(--fs-20);
+  font-weight: 700;
+}
+
+.skip {
+  color: var(--accent);
+}
+
+/* ---------- Rest is over ---------- */
+
+/* Switches between bright cyan and dark every 0.6 s: easy to see across the gym, slow enough not to be a strobe.
+   `steps` switches at once instead of fading, so the text never has the colour of the background. */
+.alarm {
+  width: 100%;
+  justify-content: center;
+  background: var(--accent);
+  color: var(--on-accent);
+  animation: alarm 1.2s steps(1, end) infinite;
+}
+
+.go {
+  font-family: var(--font-display);
+  font-size: clamp(96px, 38vw, 160px);
+  font-weight: 700;
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+
+.alarmText {
+  font-family: var(--font-display);
+  font-size: var(--fs-32);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* The colours follow the flash, so the text can be read in both. */
+.alarm .next,
+.alarm .nextLabel,
+.alarm .nextName {
+  color: inherit;
+}
+
+.tap {
+  position: absolute;
+  bottom: calc(var(--safe-bottom) + var(--sp-24));
+  font-size: var(--fs-14);
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+@keyframes alarm {
+  0% {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  50%,
+  100% {
+    background: var(--accent-tint);
+    color: var(--accent);
+  }
+}
+
+@keyframes rest-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}

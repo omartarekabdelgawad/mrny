@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { useRepositories } from '../../app/RepositoriesContext';
 import type { LastTime } from '../../data/repositories/SessionRepository';
-import { describeExercise, formatChange, formatLastSet, formatNumber, formatSet, plural } from '../../domain/format';
+import { describeExercise, formatChange, formatLastSet, formatNumber, plural } from '../../domain/format';
 import { hasGripChoice } from '../../domain/grips';
 import {
   canIncrease,
@@ -20,6 +20,7 @@ import {
   canComplete,
   completeValues,
   DEFAULT_REPS,
+  doneSummary,
   maxWeight,
   nextOpenSet,
   stepReps,
@@ -32,7 +33,6 @@ import type { GripOption } from '../grips/GripPicker';
 export interface SetRow {
   id: string;
   number: number;
-  previous: string;
   /** "Last: 40 kg × 12", shown next to the − and + buttons. */
   hint: string;
   weightKg: number | null;
@@ -71,6 +71,12 @@ export interface ExerciseCardData {
   plate: PlateData | null;
   /** What the Mohanad increase plans for today: "3 × 40 kg, then 1 × 42.5 kg". */
   increase: string | null;
+  /** Every set ticked. */
+  finished: boolean;
+  /** Finished, so shown as one line until I open it again. */
+  folded: boolean;
+  /** "4 sets · best 80 kg" */
+  summary: string;
   sets: SetRow[];
 }
 
@@ -109,6 +115,8 @@ export function useSessionEditor(detail: SessionDetail | null | undefined, onSet
   const [dialog, setDialog] = useState<EditorDialog | null>(null);
   const [needsReps, setNeedsReps] = useState<string | null>(null);
   const [openGrips, setOpenGrips] = useState<string | null>(null);
+  /** Finished exercises I opened again. */
+  const [unfolded, setUnfolded] = useState<ReadonlySet<string>>(new Set());
   const [current, setCurrent] = useState<{ entryId: string | null; setId: string | null }>({ entryId: null, setId: null });
 
   // Changes are on screen at once, before the database has saved them ("optimistic UI").
@@ -142,6 +150,8 @@ export function useSessionEditor(detail: SessionDetail | null | undefined, onSet
   const settings = useLiveQuery(() => settingsRepository.get(), [settingsRepository]);
 
   const isLive = detail?.session.status === 'active';
+  /** One exercise at a time. Only while training: a past workout always shows the list. */
+  const focus = isLive && (settings?.focusWorkout ?? false);
   const chosen = exercises.flatMap((item) => item.sets).find((set) => set.id === current.setId)?.id;
   const open = exercises.map((item) => ({ entryId: item.entry.id, sets: item.sets }));
   const currentSetId = chosen ?? (isLive ? nextOpenSet(open, current.entryId) : null);
@@ -168,6 +178,7 @@ export function useSessionEditor(detail: SessionDetail | null | undefined, onSet
     });
 
     const isCardio = exercise.equipment === 'Cardio';
+    const finished = sets.length > 0 && sets.every((set) => set.completed);
     const planned =
       isLive && settings?.mohanadIncrease && canIncrease(exercise) ? mohanadIncrease(previous, stepOf(exercise)) : null;
 
@@ -187,12 +198,14 @@ export function useSessionEditor(detail: SessionDetail | null | undefined, onSet
       canAddGrip: exercise.equipment === 'Cable',
       plate: isCardio ? null : plateData(exercise),
       increase: planned && describeIncrease(planned),
+      finished,
+      folded: finished && isLive && !focus && !unfolded.has(entry.id),
+      summary: doneSummary(sets, isCardio),
       sets: sets.map((set, index) => {
         const last = previous[index];
         return {
           id: set.id,
           number: index + 1,
-          previous: last ? formatSet(last, exercise.equipment) : '–',
           hint: last ? `Last: ${formatLastSet(last, exercise.equipment)}` : 'No set to compare with yet',
           weightKg: set.weightKg,
           reps: set.reps,
@@ -220,7 +233,19 @@ export function useSessionEditor(detail: SessionDetail | null | undefined, onSet
     dialogCard,
     loggedSetsText: plural(loggedSets, 'logged set'),
     /** Changes whenever cards or rows move, so the views know when to glide. */
-    layoutKey: [currentSetId, openGrips, ...cards.map((card) => `${card.entryId}${card.sets.length}${card.plate?.ask}`)].join(),
+    layoutKey: [
+      currentSetId,
+      openGrips,
+      ...cards.map((card) => `${card.entryId}${card.sets.length}${card.plate?.ask}${card.folded}`),
+    ].join(),
+    isLive,
+    focus,
+    toggleFocus: () => void settingsRepository.setFocusWorkout(!focus),
+    /** The exercise with the set I'm on. */
+    currentEntryId: cards.find((card) => card.sets.some((set) => set.isCurrent))?.entryId ?? null,
+    unfold: (entryId: string) => setUnfolded((old) => new Set(old).add(entryId)),
+    fold: (entryId: string) =>
+      setUnfolded((old) => new Set([...old].filter((id) => id !== entryId))),
     open: setDialog,
     close,
 

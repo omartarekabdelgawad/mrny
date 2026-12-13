@@ -92,3 +92,13 @@ export function bestSet(sets: SetEntry[]): SetEntry | undefined {
     .filter((set) => set.completed)
     .sort((a, b) => (b.weightKg ?? 0) - (a.weightKg ?? 0) || (b.reps ?? 0) - (a.reps ?? 0))[0];
 }
+
+/** One line for a finished exercise: "4 sets · best 80 kg", "3 sets · best 12 reps" or "1 set · 20 min". */
+export function doneSummary(sets: SetEntry[], isCardio: boolean): string {
+  const done = sets.filter((set) => set.completed);
+  const count = `${done.length} ${done.length === 1 ? 'set' : 'sets'}`;
+  if (isCardio) return `${count} · ${done.reduce((total, set) => total + (set.reps ?? 0), 0)} min`;
+  const heaviest = maxWeight(done);
+  if (heaviest > 0) return `${count} · best ${String(Math.round(heaviest * 100) / 100)} kg`;
+  return `${count} · best ${Math.max(0, ...done.map((set) => set.reps ?? 0))} reps`;
+}

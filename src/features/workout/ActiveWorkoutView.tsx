@@ -1,9 +1,10 @@
 import { Button, IconButton } from '../../components/Button';
 import { Pressable } from '../../components/Pressable';
 import { Screen } from '../../components/Screen';
-import { ConfirmSheet } from '../../components/Sheet';
+import { ConfirmSheet, Sheet } from '../../components/Sheet';
 import styles from './ActiveWorkout.module.css';
 import { RestCard } from './RestCard';
+import { RestScreen } from './RestScreen';
 import { SessionEditor } from './SessionEditor';
 import { StartGate } from './StartGate';
 import { useActiveWorkoutViewModel } from './useActiveWorkoutViewModel';
@@ -29,7 +30,7 @@ export function ActiveWorkoutView() {
               Finish
             </Pressable>
           </header>
-          <RestCard rest={vm.rest} onLess={vm.restLess} onMore={vm.restMore} onStop={vm.stopRest} />
+          <RestCard rest={vm.rest} onLess={vm.restLess} onMore={vm.restMore} onStop={vm.stopRest} onOpen={vm.openRest} />
         </div>
 
         <SessionEditor
@@ -40,8 +41,32 @@ export function ActiveWorkoutView() {
           Discard workout
         </Button>
       </div>
+      {vm.restScreen && (
+        <RestScreen
+          rest={vm.rest}
+          next={vm.next}
+          onLess={vm.restLess}
+          onMore={vm.restMore}
+          onStop={vm.stopRest}
+          onClose={vm.closeRest}
+        />
+      )}
       <StartGate open={vm.ready} name={vm.name} onStart={vm.start} onCancel={vm.minimise} />
 
+      {vm.autoFinish && (
+        <Sheet title="All done!" onClose={vm.keepTraining}>
+          <p className={styles.autoText} aria-live="polite">
+            Every set is ticked. MRNY saves the workout in <b>{vm.autoFinish.seconds}</b> s.
+          </p>
+          <div className={styles.track} aria-hidden="true">
+            <div className={styles.fill} style={{ transform: `translateX(${(vm.autoFinish.progress - 1) * 100}%)` }} />
+          </div>
+          <Button variant="primary" onClick={vm.finish}>
+            Finish now
+          </Button>
+          <Button onClick={vm.keepTraining}>Keep training</Button>
+        </Sheet>
+      )}
       {vm.dialog === 'unticked' && (
         <ConfirmSheet
           title="Finish workout?"

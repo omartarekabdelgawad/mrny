@@ -1,26 +1,117 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/Button';
 import { EmptyState } from '../../components/Card';
 import { TextField } from '../../components/Field';
+import { LineIcon } from '../../components/LineIcon';
+import { Pressable } from '../../components/Pressable';
 import { ConfirmSheet, MenuSheet, Sheet, type MenuItem } from '../../components/Sheet';
 import { ExercisePicker } from '../exercises/ExercisePicker';
 import { AddGripSheet } from '../grips/AddGripSheet';
 import { ExerciseCard } from './ExerciseCard';
 import { PlateChooser } from './PlateChooser';
+import styles from './SessionEditor.module.css';
 import type { SessionEditorModel } from './useSessionEditor';
+
+const smooth = (): ScrollBehavior =>
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 
 /** The exercise cards with their menus. Used by the live workout and by "edit a past workout". */
 export function SessionEditor({ vm, extraMenuItems = [] }: { vm: SessionEditorModel; extraMenuItems?: MenuItem[] }) {
+  const track = useRef<HTMLDivElement>(null);
+  const [slide, setSlide] = useState(0);
+  const currentIndex = vm.cards.findIndex((card) => card.entryId === vm.currentEntryId);
+  const shown = Math.min(slide, Math.max(0, vm.cards.length - 1));
+
+  const goTo = (index: number, behavior = smooth()) => {
+    const element = track.current;
+    const page = element?.children[index];
+    if (element && page instanceof HTMLElement) element.scrollTo({ left: page.offsetLeft - element.offsetLeft, behavior });
+  };
+
+  // The screen follows the set I'm on: when an exercise is done, the next one comes into view.
+  useEffect(() => {
+    if (!vm.isLive || currentIndex < 0) return;
+    if (vm.focus) {
+      goTo(currentIndex);
+      return;
+    }
+    // After the cards have glided to their new places.
+    const timer = setTimeout(
+      () => document.querySelector('[data-current="true"]')?.scrollIntoView({ block: 'nearest', behavior: smooth() }),
+      400,
+    );
+    return () => clearTimeout(timer);
+    // Only when the exercise changes, not on every new set.
+  }, [vm.currentEntryId, vm.focus]);
+
+  // After a swipe to another exercise, its first open set becomes the current one.
+  const settled = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const onScroll = () => {
+    clearTimeout(settled.current);
+    settled.current = setTimeout(() => {
+      const element = track.current;
+      if (!element) return;
+      const pages = [...element.children] as HTMLElement[];
+      const index = pages.reduce(
+        (best, page, at) =>
+          Math.abs(page.offsetLeft - element.offsetLeft - element.scrollLeft) <
+          Math.abs((pages[best]?.offsetLeft ?? 0) - element.offsetLeft - element.scrollLeft)
+            ? at
+            : best,
+        0,
+      );
+      setSlide(index);
+      const card = vm.cards[index];
+      const open = card?.sets.find((set) => !set.completed);
+      if (card && open && index !== currentIndex) vm.selectSet(card.entryId, open.id);
+    }, 140);
+  };
+
+  const done = vm.cards.filter((card) => card.finished).length;
   return (
     <>
+      {vm.isLive && vm.cards.length > 1 && (
+        <div className={styles.toolbar}>
+          {vm.focus && (
+            <Pressable className={styles.arrow} onClick={() => goTo(shown - 1)} disabled={shown === 0} aria-label="Previous exercise">
+              <LineIcon name="left" strokeWidth={2.4} />
+            </Pressable>
+          )}
+          <span className={styles.count} aria-live="polite">
+            {vm.focus ? `Exercise ${shown + 1} of ${vm.cards.length}` : `${done} of ${vm.cards.length} exercises done`}
+          </span>
+          {vm.focus && (
+            <Pressable
+              className={styles.arrow}
+              onClick={() => goTo(shown + 1)}
+              disabled={shown === vm.cards.length - 1}
+              aria-label="Next exercise"
+            >
+              <LineIcon name="right" strokeWidth={2.4} />
+            </Pressable>
+          )}
+          <Pressable className={styles.mode} onClick={vm.toggleFocus} aria-pressed={vm.focus} aria-label="One exercise at a time">
+            <LineIcon name={vm.focus ? 'rows' : 'focus'} />
+          </Pressable>
+        </div>
+      )}
       {vm.cards.length === 0 && (
         <EmptyState title="No exercises yet">
           <p>Add the first one to start logging sets.</p>
         </EmptyState>
       )}
-      {vm.cards.map((card) => (
-        <ExerciseCard key={card.entryId} card={card} vm={vm} />
-      ))}
+      {vm.focus ? (
+        // One exercise per page. The browser stops at each one, like the tour.
+        <div ref={track} className={styles.track} onScroll={onScroll}>
+          {vm.cards.map((card) => (
+            <div key={card.entryId} className={styles.page}>
+              <ExerciseCard card={card} vm={vm} />
+            </div>
+          ))}
+        </div>
+      ) : (
+        vm.cards.map((card) => <ExerciseCard key={card.entryId} card={card} vm={vm} />)
+      )}
       <Button icon="plus" variant="tint" onClick={() => vm.open({ type: 'add' })}>
         Add exercise
       </Button>
@@ -64,6 +155,38 @@ function EditorDialogs({ vm, extraMenuItems }: { vm: SessionEditorModel; extraMe
             },
             ...(card.canAddGrip
               ? [{ label: 'Add a grip', icon: 'plus' as const, onSelect: () => vm.open({ type: 'addGrip', entryId }) }]
+              : []),
+            {
+              label: 'Add a set',
+              icon: 'plus',
+              onSelect: () => {
+                close();
+                vm.addSet(entryId);
+              },
+            },
+            ...(card.sets.length > 0
+              ? [
+                  {
+                    label: 'Remove last set',
+                    icon: 'minus' as const,
+                    onSelect: () => {
+                      close();
+                      vm.removeLastSet(card);
+                    },
+                  },
+                ]
+              : []),
+            ...(card.finished && vm.isLive && !vm.focus && !card.folded
+              ? [
+                  {
+                    label: 'Fold into one line',
+                    icon: 'up' as const,
+                    onSelect: () => {
+                      close();
+                      vm.fold(entryId);
+                    },
+                  },
+                ]
               : []),
             { label: 'Swap exercise', icon: 'swap', onSelect: () => vm.open({ type: 'swap', entryId }) },
             { label: 'Remove exercise', icon: 'close', onSelect: () => vm.removeExercise(entryId) },

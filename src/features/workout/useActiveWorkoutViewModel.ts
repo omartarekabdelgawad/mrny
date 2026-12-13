@@ -5,7 +5,7 @@ import { useRepositories } from '../../app/RepositoriesContext';
 import { useNow } from '../../app/useNow';
 import { refreshAwards } from '../../data/services/refreshAwards';
 import { unlockSound } from '../../data/services/sound';
-import { formatClock, plural } from '../../domain/format';
+import { formatClock, formatNumber, plural } from '../../domain/format';
 import { adjustRest, restState, startRest } from '../../domain/restTimer';
 import { REST_STEP_SECONDS } from '../../domain/settings';
 import type { SessionDetail } from '../../models/types';
@@ -13,6 +13,9 @@ import { useSessionEditor, type ExerciseCardData, type SetRow } from './useSessi
 
 /** /workout?start=empty starts without a workout day. */
 export const EMPTY_WORKOUT = 'empty';
+
+/** After the last set, the workout finishes by itself after this long, unless I keep training. */
+export const AUTO_FINISH_MS = 5000;
 
 export function useActiveWorkoutViewModel() {
   const repos = useRepositories();
@@ -27,7 +30,11 @@ export function useActiveWorkoutViewModel() {
     return active ? repos.sessions.getDetail(active.id) : null;
   }, [repos]);
   const settings = useLiveQuery(() => repos.settings.get(), [repos]);
+  // Stays big for the next rests too, until I make it small again.
+  const [bigRest, setBigRest] = useState(false);
   const [dialog, setDialog] = useState<'unticked' | 'finish' | 'nothing' | 'discard' | null>(null);
+  /** The countdown after the last set, or "Keep training" was tapped. */
+  const [autoFinish, setAutoFinish] = useState<{ endsAt: number } | 'kept' | null>(null);
   const leaving = useRef(false);
 
   // Build the workout, but don't save it: that happens when Start is held.
@@ -72,6 +79,12 @@ export function useActiveWorkoutViewModel() {
   const sets = editor.cards.flatMap((card) => card.sets);
   const unticked = sets.filter((set) => !set.completed).length;
 
+  // Every set ticked: start the countdown. A set that opens again (added, unticked) stops it, and lets it start again later.
+  const allDone = !ready && sets.length > 0 && unticked === 0;
+  if (allDone && autoFinish === null) setAutoFinish({ endsAt: now + AUTO_FINISH_MS });
+  if (!allDone && autoFinish !== null) setAutoFinish(null);
+  const counting = typeof autoFinish === 'object' && autoFinish !== null ? autoFinish : null;
+
   const finish = async () => {
     if (leaving.current) return;
     leaving.current = true;
@@ -80,13 +93,44 @@ export function useActiveWorkoutViewModel() {
     void navigate(`/${newAwards ? 'unlocked' : 'summary'}/${sessionId}`, { replace: true });
   };
 
+  useEffect(() => {
+    if (counting && now >= counting.endsAt) void finish();
+    // `finish` is safe to call twice: it stops itself with `leaving`.
+  }, [now, counting]);
+
   const rest = restState(session?.rest, now);
   const changeRest = (seconds: number) => {
     if (session?.rest) void repos.sessions.setRest(sessionId, adjustRest(session.rest, seconds, Date.now()));
   };
 
+  const nextCard = editor.cards.find((card) => card.sets.some((set) => set.isCurrent));
+  const nextSet = nextCard?.sets.find((set) => set.isCurrent);
+
   return {
     loading: !detail,
+    /** Full screen while I want it, and always when the rest is over. */
+    // The countdown to the end comes first: no rest is needed after the last set.
+    restScreen: !counting && (rest.phase === 'over' || (bigRest && rest.phase === 'running')),
+    autoFinish: counting && {
+      seconds: Math.max(0, Math.ceil((counting.endsAt - now) / 1000)),
+      progress: Math.max(0, Math.min(1, (counting.endsAt - now) / AUTO_FINISH_MS)),
+    },
+    keepTraining: () => setAutoFinish('kept'),
+    openRest: () => setBigRest(true),
+    closeRest: () => setBigRest(false),
+    next:
+      nextCard && nextSet
+        ? {
+            name: nextCard.name,
+            detail: [
+              `Set ${nextSet.number} of ${nextCard.sets.length}`,
+              nextSet.weightKg !== null && !nextCard.isCardio ? `${formatNumber(nextSet.weightKg)} kg` : null,
+              nextSet.reps !== null ? `${nextSet.reps} ${nextCard.isCardio ? 'min' : 'reps'}` : null,
+            ]
+              .filter(Boolean)
+              .join(' · '),
+          }
+        : null,
     name: session?.name ?? '',
     ready,
     start: () => void start(),

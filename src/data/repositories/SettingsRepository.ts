@@ -34,6 +34,10 @@ export class SettingsRepository {
     return this.change((settings) => ({ ...settings, backupLaterUntil: backupLater(now) }));
   }
 
+  setFocusWorkout(focus: boolean): Promise<void> {
+    return this.change((settings) => ({ ...settings, focusWorkout: focus }));
+  }
+
   setCompactDays(compact: boolean): Promise<void> {
     return this.change((settings) => ({ ...settings, compactDays: compact }));
   }

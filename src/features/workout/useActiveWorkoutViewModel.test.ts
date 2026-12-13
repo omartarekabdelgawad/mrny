@@ -78,6 +78,27 @@ it('always asks before finishing', async () => {
   expect(result.current.vm.dialog).toBe('finish');
 });
 
+it('finishes by itself after the last set, unless I keep training', async () => {
+  const { result, set, toggle } = await open();
+  for (const extra of result.current.vm.editor.cards[0]?.sets.slice(1) ?? []) await repos.sessions.removeSet(extra.id);
+  await waitFor(() => expect(result.current.vm.editor.cards[0]?.sets).toHaveLength(1));
+  expect(result.current.vm.autoFinish).toBeNull();
+
+  await act(() => toggle());
+  await waitFor(() => expect(result.current.vm.autoFinish?.seconds).toBe(5));
+  // The countdown comes first, the rest timer waits.
+  expect(result.current.vm.restScreen).toBe(false);
+  act(() => result.current.vm.keepTraining());
+  expect(result.current.vm.autoFinish).toBeNull();
+
+  // Unticking and ticking again starts a new countdown, which ends the workout.
+  await act(() => toggle());
+  await waitFor(() => expect(set().completed).toBe(false));
+  await act(() => toggle());
+  await waitFor(() => expect(result.current.path).toMatch(/^\/(unlocked|summary)\//), { timeout: 8000 });
+  expect(await repos.sessions.getActive()).toBeFalsy();
+}, 12_000);
+
 it('logs a set, starts the rest timer and finishes with an award', async () => {
   const { result, set, toggle } = await open();
   act(() => result.current.vm.editor.setWeight(set().id, 60));

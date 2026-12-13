@@ -451,6 +451,37 @@ A session *copies* the exercise list of its workout day. Changing the day later 
 
 ---
 
+## Update 1.8.0: a calmer workout screen
+
+**Built:** finished sets no longer show their numbers twice. The set I'm on has a glowing frame with a light running around it, and the other sets fade back. Tapping the rest timer makes it full screen, and when the rest is over it flashes over the whole screen until I tap.
+
+Then six changes to make training simpler: no "Previous" column, a big check button on the current set, "Add a set" and "Remove last set" in the ⋯ menu, finished exercises folded into one line, the screen following me to the next exercise, and a focus mode with one exercise per page.
+
+| File | Job |
+|---|---|
+| `src/components/Field.module.css` | The fix for the doubled numbers |
+| `src/features/workout/ExerciseCard.module.css` | The frame around the current set, and the fading of the others |
+| `src/features/workout/RestScreen.tsx` | The big timer and the "Go!" alarm |
+| `useActiveWorkoutViewModel.ts` | When to show the big timer, and what comes next |
+| `doneSummary` in `src/domain/sets.ts` | The line of a folded exercise: "4 sets · best 80 kg" |
+| `src/features/workout/SessionEditor.tsx` | The toolbar, focus mode and following the current set |
+
+**Concepts**
+
+- **Why the numbers were doubled:** a number is drawn twice, the real input for typing and the rolling digits on top. The input is meant to be see-through. On finished sets, a stronger CSS rule made its text white again. `-webkit-text-fill-color` is a separate property, so no colour rule can undo it by accident.
+- **CSS specificity:** when two rules disagree, the more specific selector wins. `.set[data-done] .input` beat `.rolling[data-rolling] input`. That's why the bug only showed on finished sets.
+- **The running light:** `@property` lets the browser animate an angle. A `conic-gradient` turned by that angle, masked to a thin frame, looks like light flowing around the set.
+- **`:has()`:** "fade every set when another set is the current one" is a single CSS rule, with no extra JavaScript.
+- **A portal:** the big timer is drawn straight into `<body>`, so no part of the page can cover it or move it.
+- **A safe flash:** it switches colour twice per 1.2 seconds. That's easy to see across the gym, but far below the 3 flashes a second that can be a problem for people with epilepsy. `steps()` switches at once, so the text is always readable. With Reduce Motion it doesn't flash at all.
+- **Folded is derived, not stored:** an exercise is folded when all its sets are ticked, unless I opened it again. Only the list of opened ones is state, so nothing can get out of step with the sets.
+- **Only while training:** folding and focus mode check `isLive`. When I edit a past workout, every set is ticked, so folding would hide everything.
+- **Following the current set:** `nextOpenSet` already moves to the next exercise. The view only reacts when the *exercise* changes, and `scroll-margin` keeps the set clear of the sticky header.
+- **Finishing by itself:** when every set is ticked, a 5-second countdown starts and then saves the workout. One accidental tap on the last check can't end a workout, because "Keep training" stops it. The countdown is derived from the sets: unticking one stops it, and ticking it again starts a new one. A test checks all of this.
+- **Focus mode is the tour again:** a row that scrolls sideways and snaps at each exercise. After a swipe, the first open set of that exercise becomes the current one, so the frame and the big check follow.
+
+---
+
 ## Phase 7: portfolio
 
 **Built:** the README, this document and version 1.0.0.

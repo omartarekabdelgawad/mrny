@@ -20,6 +20,7 @@ const SPRING = { type: 'spring', stiffness: 420, damping: 32 } as const;
 
 /** `layout="position"` lets cards and rows glide (with transform) when something above them opens or closes. */
 export function ExerciseCard({ card, vm }: CardProps) {
+  if (card.folded) return <FoldedCard card={card} vm={vm} />;
   return (
     <m.article className={styles.card} layout="position" layoutDependency={vm.layoutKey} transition={SPRING}>
       <header className={styles.header}>
@@ -75,7 +76,6 @@ export function ExerciseCard({ card, vm }: CardProps) {
       {card.sets.length > 0 && (
         <div className={styles.columns} aria-hidden="true">
           <span>Set</span>
-          <span>Previous</span>
           <span className={styles.center}>Kg</span>
           <span className={styles.center}>{card.isCardio ? 'Min' : 'Reps'}</span>
         </div>
@@ -84,16 +84,29 @@ export function ExerciseCard({ card, vm }: CardProps) {
         <SetLine key={set.id} set={set} card={card} vm={vm} />
       ))}
 
-      <m.div className={styles.actions} layout="position" layoutDependency={vm.layoutKey} transition={SPRING}>
-        <Pressable className={styles.action} onClick={() => vm.removeLastSet(card)} disabled={card.sets.length === 0}>
-          <LineIcon name="minus" size={18} strokeWidth={2.4} />
-          Remove set
-        </Pressable>
-        <Pressable className={styles.action} onClick={() => vm.addSet(card.entryId)}>
-          <LineIcon name="plus" size={18} strokeWidth={2.4} />
-          Add set
-        </Pressable>
-      </m.div>
+    </m.article>
+  );
+}
+
+/** A finished exercise as one line. Tapping it opens the full card again. */
+function FoldedCard({ card, vm }: CardProps) {
+  return (
+    <m.article className={styles.folded} layout="position" layoutDependency={vm.layoutKey} transition={SPRING}>
+      <Pressable
+        className={styles.foldedButton}
+        onClick={() => vm.unfold(card.entryId)}
+        aria-expanded={false}
+        aria-label={`${card.name}, done: ${card.summary}. Show the sets`}
+      >
+        <span className={styles.foldedCheck}>
+          <LineIcon name="check" strokeWidth={3} />
+        </span>
+        <span className={styles.foldedText}>
+          <span className={styles.foldedName}>{card.name}</span>
+          <span className={styles.foldedSummary}>{card.summary}</span>
+        </span>
+        <LineIcon name="down" size={18} strokeWidth={2.4} className={styles.foldedChevron} />
+      </Pressable>
     </m.article>
   );
 }
@@ -124,7 +137,8 @@ function Heading({ card, vm }: CardProps) {
 function SetLine({ set, card, vm }: CardProps & { set: SetRow }) {
   const select = () => vm.selectSet(card.entryId, set.id);
   return (
-    <>
+    // The set I'm on is framed like a window, with a light running around it.
+    <div className={styles.group} data-current={set.isCurrent}>
       <m.div
         className={styles.set}
         data-done={set.completed}
@@ -134,6 +148,8 @@ function SetLine({ set, card, vm }: CardProps & { set: SetRow }) {
         initial={false}
         animate={{ scale: set.completed ? [1, 1.04, 1] : 1 }}
         transition={{ duration: 0.35, layout: SPRING }}
+        // A tap on the row itself, not on a field or button in it, makes it the current set.
+        onClick={(event) => event.target === event.currentTarget && select()}
       >
         {/* Fills the row once when the set is ticked. `initial={false}`: not for sets that were done before. */}
         <AnimatePresence initial={false}>
@@ -155,7 +171,8 @@ function SetLine({ set, card, vm }: CardProps & { set: SetRow }) {
         >
           {set.number}
         </Pressable>
-        {set.isPR ? (
+        {/* The previous set is in the "Last:" line of the set I'm on, so the row has room for big numbers. */}
+        {set.isPR && (
           <m.span
             className={styles.badge}
             initial={{ scale: 0, rotate: -12 }}
@@ -164,10 +181,6 @@ function SetLine({ set, card, vm }: CardProps & { set: SetRow }) {
           >
             <PRBadge>NEW PR</PRBadge>
           </m.span>
-        ) : (
-          <span className={styles.previous} onClick={select}>
-            {set.previous}
-          </span>
         )}
         <NumberInput
           className={styles.input}
@@ -196,7 +209,7 @@ function SetLine({ set, card, vm }: CardProps & { set: SetRow }) {
           aria-pressed={set.completed}
           aria-label={`Set ${set.number} done`}
         >
-          <LineIcon name="check" strokeWidth={3} />
+          <LineIcon name="check" size={set.isCurrent ? 30 : 20} strokeWidth={3} />
         </Pressable>
       </m.div>
 
@@ -225,7 +238,7 @@ function SetLine({ set, card, vm }: CardProps & { set: SetRow }) {
           </m.div>
         )}
       </AnimatePresence>
-    </>
+    </div>
   );
 }
 

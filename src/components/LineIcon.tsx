@@ -26,6 +26,13 @@ const PATHS = {
     </>
   ),
   chart: <path d="M3 3v18h18M7 14l4-4 4 4 5-6" />,
+  expand: <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />,
+  focus: (
+    <>
+      <rect x="4" y="3" width="16" height="14" rx="2" />
+      <path d="M9 21h.01M12 21h.01M15 21h.01" />
+    </>
+  ),
   rows: <path d="M4 6h16M4 12h16M4 18h16" />,
   cards: (
     <>

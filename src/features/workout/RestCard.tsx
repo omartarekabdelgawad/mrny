@@ -9,6 +9,8 @@ interface RestCardProps {
   onLess: () => void;
   onMore: () => void;
   onStop: () => void;
+  /** Opens the big timer. */
+  onOpen: () => void;
 }
 
 /** Springs in and fades out. The exercises below glide along, see `layoutKey`. */
@@ -30,7 +32,7 @@ export function RestCard(props: RestCardProps) {
   );
 }
 
-function RestContent({ rest, onLess, onMore, onStop }: RestCardProps) {
+function RestContent({ rest, onLess, onMore, onStop, onOpen }: RestCardProps) {
   if (rest.phase === 'off') return null;
 
   if (rest.phase === 'over') {
@@ -48,11 +50,14 @@ function RestContent({ rest, onLess, onMore, onStop }: RestCardProps) {
   return (
     <section className={styles.rest} aria-label="Rest timer">
       <div className={styles.restRow}>
-        <LineIcon name="timer" size={22} className={styles.restIcon} />
-        <div className={styles.restText}>
-          <span className={styles.label}>Rest</span>
-          <span className={styles.restClock}>{rest.text}</span>
-        </div>
+        <Pressable className={styles.restOpen} onClick={onOpen} aria-label={`Rest ${rest.text}. Open the big timer`}>
+          <LineIcon name="timer" size={22} className={styles.restIcon} />
+          <span className={styles.restText}>
+            <span className={styles.label}>Rest</span>
+            <span className={styles.restClock}>{rest.text}</span>
+          </span>
+          <LineIcon name="expand" size={16} className={styles.restIcon} />
+        </Pressable>
         <Pressable className={styles.restButton} onClick={onLess} aria-label="Remove 15 seconds">
           −15
         </Pressable>

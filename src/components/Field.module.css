@@ -102,6 +102,8 @@
 /* The input keeps its number for VoiceOver, but shows it see-through. */
 .rolling[data-rolling='true'] input {
   color: transparent;
+  /* Safari draws input text with this, and other rules can't turn it white again by accident. */
+  -webkit-text-fill-color: transparent;
 }
 
 .digits {
@@ -110,7 +112,7 @@
   display: grid;
   place-content: center;
   font-family: var(--font-display);
-  font-size: var(--fs-22);
+  font-size: inherit;
   font-weight: 600;
   pointer-events: none;
 }

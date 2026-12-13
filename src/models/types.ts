@@ -120,6 +120,8 @@ export interface Settings {
   lastBackupAt?: number;
   /** "Later" on the backup reminder: it stays away until then. */
   backupLaterUntil?: number;
+  /** The workout shows one exercise at a time. */
+  focusWorkout?: boolean;
   /** The start page shows the days as short rows instead of big cards. */
   compactDays?: boolean;
   /** The tour was shown, or skipped. */

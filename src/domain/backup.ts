@@ -107,6 +107,7 @@ const settings: Shape<Settings> = {
   lastBackupAt: optional(amount),
   backupLaterUntil: optional(amount),
   compactDays: optional(flag),
+  focusWorkout: optional(flag),
   mohanadIncrease: optional(flag),
   nickname: optional(text),
   tourSeen: optional(flag),

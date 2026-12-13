@@ -125,7 +125,9 @@
   --logo-width-sm: 96px;
   --text-width: 300px;
   --app-width: 480px;
-  --set-columns: 34px minmax(0, 1fr) 66px 56px 44px;
+  --set-columns: 40px minmax(0, 1fr) minmax(0, 1fr) 56px;
+  /* The set I'm on gets a bigger check button. */
+  --set-columns-current: 40px minmax(0, 1fr) minmax(0, 1fr) 84px;
   --muscle-columns: 74px minmax(0, 1fr) 24px;
 
   /* Motion: starts quickly, then settles slowly, so nothing stops with a jolt */

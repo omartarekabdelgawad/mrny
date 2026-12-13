@@ -11,6 +11,7 @@ import {
   stepReps,
   stepWeight,
 } from './sets';
+import { doneSummary } from './sets';
 import { makeSet, makeSets } from './testData';
 
 describe('prefillSets', () => {
@@ -103,4 +104,12 @@ describe('findPRs', () => {
 
 it('picks the best set by weight, then reps', () => {
   expect(bestSet(makeSets([80, 7], [80, 8], [77.5, 12]))).toMatchObject({ weightKg: 80, reps: 8 });
+});
+
+it('sums up a finished exercise in one line', () => {
+  const set = (weightKg: number, reps: number, completed = true) =>
+    ({ id: String(weightKg + reps), sessionExerciseId: 'e', order: 0, weightKg, reps, completed, isPR: false }) as const;
+  expect(doneSummary([set(77.5, 10), set(80, 8), set(90, 5, false)], false)).toBe('2 sets · best 80 kg');
+  expect(doneSummary([set(0, 12), set(0, 15)], false)).toBe('2 sets · best 15 reps');
+  expect(doneSummary([set(0, 20)], true)).toBe('1 set · 20 min');
 });
