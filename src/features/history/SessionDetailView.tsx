@@ -34,6 +34,11 @@ export function SessionDetailView() {
               <h2 className={styles.exerciseName}>{exercise.name}</h2>
               <span className={styles.exerciseMeta}>{exercise.subtitle}</span>
             </div>
+            {exercise.volume && (
+              <span className={styles.exerciseVolume} aria-label={`Volume ${exercise.volume}`}>
+                {exercise.volume}
+              </span>
+            )}
           </div>
           {exercise.note && <p className={styles.note}>{exercise.note}</p>}
           <ul>

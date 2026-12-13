@@ -290,3 +290,13 @@
 .choice:disabled {
   opacity: 0.4;
 }
+
+/* The total kg of one exercise, at the right of its name. */
+.exerciseVolume {
+  flex: none;
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: var(--fs-20);
+  font-weight: 700;
+  white-space: nowrap;
+}

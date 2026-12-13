@@ -80,3 +80,18 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--sp-10);
 }
+
+.heading {
+  color: var(--text-2);
+  font-size: var(--fs-13);
+  font-weight: 600;
+  letter-spacing: var(--track-badge);
+  text-transform: uppercase;
+}
+
+.volume {
+  font-family: var(--font-display);
+  font-size: var(--fs-20);
+  font-weight: 700;
+  white-space: nowrap;
+}

@@ -6,7 +6,7 @@ import { useRepositories } from '../../app/RepositoriesContext';
 import { useGoBack } from '../../app/useGoBack';
 import { refreshAwards } from '../../data/services/refreshAwards';
 import { describeExercise, formatDay, formatDuration, formatNumber, formatSet } from '../../domain/format';
-import { sessionStats } from '../../domain/stats';
+import { exerciseVolume, sessionStats } from '../../domain/stats';
 
 export function useSessionDetailViewModel() {
   const { id = '' } = useParams();
@@ -41,6 +41,8 @@ export function useSessionDetailViewModel() {
       iconId: exercise.iconId,
       subtitle: describeExercise(exercise, grip),
       note: entry.note,
+      /** "2,695 kg": kg × reps of its sets added up. Nothing for cardio, or without any kg. */
+      volume: exerciseVolume(sets, exercise.equipment) > 0 ? `${formatNumber(Math.round(exerciseVolume(sets, exercise.equipment)))} kg` : null,
       sets: sets
         .filter((set) => set.completed)
         .map((set, index) => ({ id: set.id, number: index + 1, text: formatSet(set, exercise.equipment), isPR: set.isPR })),

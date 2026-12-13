@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bodyWeightSummary, exerciseProgress, sessionStats, weekStats } from './stats';
+import { bodyWeightSummary, exerciseProgress, exerciseVolume, sessionStats, weekStats } from './stats';
 import { makeExercise, makeSession, makeSet, makeSets } from './testData';
 
 const bench = makeExercise();
@@ -67,4 +67,11 @@ describe('bodyWeightSummary', () => {
     expect(bodyWeightSummary([entry('2026-12-09', 78.4)], now).monthChangeKg).toBeNull();
     expect(bodyWeightSummary([], now)).toEqual({ latest: undefined, monthChangeKg: null });
   });
+});
+
+it('adds up kg × reps of the ticked sets of one exercise, and none for cardio', () => {
+  const sets = [makeSet(80, 8), makeSet(80, 6), makeSet(90, 5, { completed: false })];
+  expect(exerciseVolume(sets, 'Barbell')).toBe(1120);
+  expect(exerciseVolume([makeSet(0, 12)], 'Bodyweight')).toBe(0);
+  expect(exerciseVolume([makeSet(10, 20)], 'Cardio')).toBe(0);
 });

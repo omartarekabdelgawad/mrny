@@ -1,5 +1,5 @@
 import { addMonths, addWeeks, startOfMonth } from 'date-fns';
-import type { BodyWeightEntry, MuscleGroup, SessionDetail, SetEntry } from '../models/types';
+import type { BodyWeightEntry, Equipment, MuscleGroup, SessionDetail, SetEntry } from '../models/types';
 import { bestSet, maxWeight } from './sets';
 import { dayKey, weekStart } from './weeks';
 
@@ -18,13 +18,21 @@ export function setVolume(set: SetEntry): number {
   return set.completed ? (set.weightKg ?? 0) * (set.reps ?? 0) : 0;
 }
 
+/**
+ * Total kg of one exercise: kg × reps of every ticked set, added up.
+ * Cardio has none: its second number is minutes, not reps.
+ */
+export function exerciseVolume(sets: SetEntry[], equipment: Equipment): number {
+  return equipment === 'Cardio' ? 0 : sets.reduce((sum, set) => sum + setVolume(set), 0);
+}
+
 export function sessionStats({ session, exercises }: SessionDetail): SessionStats {
   const done = exercises.filter((item) => item.sets.some((set) => set.completed));
   const sets = done.flatMap((item) => completed(item.sets));
   return {
     durationMs: Math.max(0, (session.endedAt ?? session.startedAt) - session.startedAt),
     sets: sets.length,
-    volumeKg: sets.reduce((sum, set) => sum + setVolume(set), 0),
+    volumeKg: done.reduce((sum, item) => sum + exerciseVolume(item.sets, item.exercise.equipment), 0),
     // An exercise done with two grips has two entries, but is still one exercise.
     exercises: new Set(done.map((item) => item.entry.exerciseId)).size,
     prs: done.filter((item) => item.sets.some((set) => set.completed && set.isPR)).length,

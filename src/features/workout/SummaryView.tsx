@@ -45,6 +45,22 @@ export function SummaryView() {
         </Card>
       )}
 
+      {vm.volumes.length > 0 && (
+        <Card aria-label="Volume per exercise">
+          <h2 className={styles.heading}>Volume per exercise</h2>
+          {vm.volumes.map((item) => (
+            <div key={item.id} className={styles.pr}>
+              <IconTile iconId={item.iconId} size="sm" />
+              <span className={styles.prText}>
+                <span className={styles.prName}>{item.name}</span>
+                <span className={styles.prWas}>{item.sets}</span>
+              </span>
+              <span className={styles.volume}>{item.kg}</span>
+            </div>
+          ))}
+        </Card>
+      )}
+
       {change && (
         <Card tone="tint">
           <p className={styles.change}>

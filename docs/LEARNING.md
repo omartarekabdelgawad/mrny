@@ -480,6 +480,20 @@ Then six changes to make training simpler: no "Previous" column, a big check but
 - **Finishing by itself:** when every set is ticked, a 5-second countdown starts and then saves the workout. One accidental tap on the last check can't end a workout, because "Keep training" stops it. The countdown is derived from the sets: unticking one stops it, and ticking it again starts a new one. A test checks all of this.
 - **Focus mode is the tour again:** a row that scrolls sideways and snaps at each exercise. After a swipe, the first open set of that exercise becomes the current one, so the frame and the big check follow.
 
+## Update 1.8.1: volume per exercise
+
+Volume stays the simple rule: **kg × reps of every ticked set, added up**. Now each exercise shows its own total too, so I can see where the workout total comes from.
+
+| Where | What |
+|---|---|
+| `exerciseVolume` in `src/domain/stats.ts` | The total of one exercise. Cardio counts 0, because its second number is minutes, not reps. |
+| `sessionStats` | The workout total is now the sum of `exerciseVolume`, so the two always match. |
+| History → a workout | The total kg at the right of each exercise name. |
+| Summary after a workout | A "Volume per exercise" card, heaviest first. |
+
+- **One rule in the domain:** the summary, History, Progress and awards all use the same function, so the numbers can't disagree.
+- **No 0 kg rows:** exercises without kg (dips at body weight, cardio) are left out of the per-exercise list.
+
 ---
 
 ## Phase 7: portfolio

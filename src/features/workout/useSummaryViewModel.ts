@@ -6,7 +6,7 @@ import { formatClock, formatDay, formatNumber } from '../../domain/format';
 import { hasGripChoice } from '../../domain/grips';
 import { praiseWorkout } from '../../domain/praise';
 import { maxWeight } from '../../domain/sets';
-import { sessionStats } from '../../domain/stats';
+import { exerciseVolume, sessionStats } from '../../domain/stats';
 import { applyDiff, diffTemplate } from '../../domain/templateDiff';
 
 export function useSummaryViewModel() {
@@ -65,6 +65,25 @@ export function useSummaryViewModel() {
       { label: 'Volume', value: formatNumber(Math.round(stats.volumeKg)), unit: 'kg' },
       { label: 'Exercises', value: String(stats.exercises) },
     ],
+    /** Each exercise with its total kg, heaviest first. Cardio and exercises without any kg (like dips at body weight) are left out. */
+    volumes: detail.exercises
+      .map(({ entry, exercise, grip, sets }) => ({
+        id: entry.id,
+        name: grip && hasGripChoice(exercise) ? `${exercise.name} · ${grip.name}` : exercise.name,
+        iconId: exercise.iconId,
+        sets: sets.filter((set) => set.completed).length,
+        kg: exerciseVolume(sets, exercise.equipment),
+        cardio: exercise.equipment === 'Cardio',
+      }))
+      .filter((item) => item.kg > 0 && !item.cardio)
+      .sort((a, b) => b.kg - a.kg)
+      .map(({ id, name, iconId, sets, kg }) => ({
+        id,
+        name,
+        iconId,
+        sets: `${sets} ${sets === 1 ? 'set' : 'sets'}`,
+        kg: `${formatNumber(Math.round(kg))} kg`,
+      })),
     prTitle: `${prs.length} NEW ${prs.length === 1 ? 'PR' : 'PRS'}`,
     prs,
     templateChange:
